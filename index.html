@@ -1051,8 +1051,9 @@
         <div class="wake-indicator" id="wake-indicator"></div>
         <span id="wake-text">SAY "JARVIS" FOR HANDS-FREE IPHONE CONTROL</span>
       </div>
-      <div style="position: absolute; top: 10px; right: 12px; display:flex; gap:6px;">
+      <div style="position: absolute; top: 10px; right: 12px; display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
         <button class="hud-btn amber" onclick="openCloudSettings()">DEVICES / VAULT</button>
+        <button class="hud-btn" id="ptt-btn" onclick="triggerOneShotVoiceCommand()">SPEAK CMD</button>
         <button class="hud-btn green" id="mic-btn" onclick="toggleAlwaysOnJarvis()">ARM "JARVIS"</button>
       </div>
 
@@ -1784,27 +1785,91 @@
   }
 
   // =========================================================================
-  // 7. ICLOUD CALENDAR LIVE POLLING & CHANGE DIFFING
+  // 7. ICLOUD CALENDAR LIVE POLLING & CORS-BYPASS SYNC ENGINE
   // =========================================================================
+  async function fetchICloudIcsWithFallbacks(cleanUrl) {
+    const endpoints = [
+      cleanUrl,
+      `https://corsproxy.io/?${encodeURIComponent(cleanUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`
+    ];
+
+    for (const endpoint of endpoints) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        const res = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const text = await res.text();
+          if (text && text.includes("BEGIN:VCALENDAR")) {
+            return text;
+          }
+        }
+      } catch (err) {}
+    }
+    return null;
+  }
+
   async function syncICloudCalendarFromUrl(rawUrl, manualClick = false) {
-    if (!rawUrl) {
-      if (manualClick) speak("No iCloud Calendar URL set yet. Click IMPORT .ICS or add your iCloud webcal link in Accounts.");
+    const targetUrl = (rawUrl || vault.icloudCalUrl || "").trim();
+    if (!targetUrl) {
+      if (manualClick) speak("No iCloud Calendar link is saved yet. Click IMPORT .ICS or enter your iCloud public webcal link in Accounts.");
       return;
     }
-    const cleanUrl = rawUrl.replace(/^webcal:\/\//i, "https://");
-    try {
-      const res = await fetch(cleanUrl);
-      if (res.ok) {
-        const icsText = await res.text();
-        parseIcsContent(icsText, true);
-      } else if (manualClick) {
-        logMessage("ICLOUD-CAL", "iCloud Calendar URL saved. Use 'IMPORT .ICS' if Apple CORS blocks direct browser fetch.", "alert");
+
+    // Support both webcal:// and https:// iCloud public calendar links
+    const cleanUrl = targetUrl.replace(/^webcal:\/\//i, "https://");
+    const badge = document.getElementById('cal-last-change-badge');
+    if (badge && manualClick) badge.innerText = "SYNCING ICLOUD...";
+
+    const icsText = await fetchICloudIcsWithFallbacks(cleanUrl);
+    if (icsText) {
+      const addedCount = parseIcsContent(icsText, !manualClick);
+      if (badge) {
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        badge.innerText = `ICLOUD SYNCED @ ${t}`;
       }
-    } catch (e) {
       if (manualClick) {
-        logMessage("ICLOUD-CAL", "iCloud Calendar link stored. Click 'IMPORT .ICS' anytime to load an exported Apple Calendar file.", "alert");
+        speak(`iCloud Calendar synced, ${getHonorific()}. ${addedCount > 0 ? addedCount + ' new events loaded.' : 'All ' + vault.calendarEvents.length + ' events are up to date.'}`);
+      }
+    } else {
+      if (badge) badge.innerText = "ICLOUD: USE .ICS OR PUBLIC LINK";
+      if (manualClick) {
+        logMessage("ICLOUD-CAL", "Could not fetch iCloud feed directly (ensure 'Public Calendar' is toggled ON in iPhone Calendar > Info (i), or click IMPORT .ICS).", "alert");
+        speak("Unable to reach that iCloud link directly. Make sure Public Calendar is turned on in your iPhone Calendar settings, or click Import ICS.");
       }
     }
+  }
+
+  function pushSingleEventToAppleCalendar(ev) {
+    const dStr = (ev.date || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+    const cleanTime = (ev.time || "09:00").replace(":", "") + "00";
+    const endHour = String((parseInt((ev.time || "09:00").split(":")[0], 10) + 1) % 24).padStart(2, "0");
+    const endMin = (ev.time || "09:00").split(":")[1] || "00";
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//JARVIS IPHONE HUD//EN",
+      "BEGIN:VEVENT",
+      `UID:jarvis-${ev.id}@jarvishud.local`,
+      `DTSTAMP:${dStr}T${cleanTime}`,
+      `DTSTART:${dStr}T${cleanTime}`,
+      `DTEND:${dStr}T${endHour}${endMin}00`,
+      `SUMMARY:${ev.title}`,
+      `LOCATION:${ev.location || ""}`,
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("
+");
+
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${ev.title.replace(/[^a-z0-9]/gi, '_').slice(0, 24) || 'event'}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
 
   setInterval(() => {
@@ -1906,40 +1971,69 @@
     return vault.userName ? vault.userName : "Operator";
   }
 
+  let cachedVoices = [];
+  if ('speechSynthesis' in window) {
+    cachedVoices = window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {
+      cachedVoices = window.speechSynthesis.getVoices();
+    };
+  }
+
+  let speakWatchdog = null;
+  let activeWaveInterval = null;
+
+  function resetSpeakingVisuals() {
+    isSpeaking = false;
+    clearTimeout(speakWatchdog);
+    clearInterval(activeWaveInterval);
+    const reactor = document.getElementById('arc-reactor');
+    if (reactor) reactor.classList.remove('speaking');
+    document.querySelectorAll('.voice-wave .bar').forEach(b => b.style.height = '5px');
+  }
+
   function speak(text) {
     logMessage("J.A.R.V.I.S.", text, "jarvis");
     if (!('speechSynthesis' in window)) return;
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const britishVoice = voices.find(v => v.lang.includes('en-GB') && v.name.toLowerCase().includes('male')) 
-                      || voices.find(v => v.lang.includes('en-GB'))
-                      || voices[0];
-    if (britishVoice) utterance.voice = britishVoice;
-    utterance.pitch = 0.94;
-    utterance.rate = 1.04;
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+    } catch (e) {}
 
-    const reactor = document.getElementById('arc-reactor');
-    const bars = document.querySelectorAll('.voice-wave .bar');
-    let waveInterval = null;
+    resetSpeakingVisuals();
 
-    utterance.onstart = () => {
-      isSpeaking = true;
-      reactor.classList.add('speaking');
-      waveInterval = setInterval(() => {
-        bars.forEach(b => b.style.height = (Math.floor(Math.random() * 24) + 4) + 'px');
-      }, 90);
-    };
+    setTimeout(() => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const britishVoice = voices.find(v => v.lang.includes('en-GB') && v.name.toLowerCase().includes('male'))
+                        || voices.find(v => v.lang.includes('en-GB'))
+                        || voices.find(v => v.lang.includes('en'))
+                        || voices[0];
+      if (britishVoice) utterance.voice = britishVoice;
+      utterance.pitch = 0.94;
+      utterance.rate = 1.04;
 
-    utterance.onend = () => {
-      isSpeaking = false;
-      reactor.classList.remove('speaking');
-      clearInterval(waveInterval);
-      bars.forEach(b => b.style.height = '5px');
-    };
+      const reactor = document.getElementById('arc-reactor');
+      const bars = document.querySelectorAll('.voice-wave .bar');
 
-    window.speechSynthesis.speak(utterance);
+      utterance.onstart = () => {
+        isSpeaking = true;
+        if (reactor) reactor.classList.add('speaking');
+        clearInterval(activeWaveInterval);
+        activeWaveInterval = setInterval(() => {
+          bars.forEach(b => b.style.height = (Math.floor(Math.random() * 24) + 4) + 'px');
+        }, 90);
+      };
+
+      utterance.onend = () => resetSpeakingVisuals();
+      utterance.onerror = () => resetSpeakingVisuals();
+
+      // Safety watchdog so isSpeaking never gets stuck true on Safari/Chrome
+      const estimatedMs = Math.max(3000, text.length * 85);
+      speakWatchdog = setTimeout(() => resetSpeakingVisuals(), estimatedMs);
+
+      window.speechSynthesis.speak(utterance);
+    }, 45);
   }
 
   function logMessage(sender, text, type = "jarvis") {
@@ -2285,6 +2379,66 @@
     placeDirectPhoneCall(num, num, "");
   }
 
+  function launchNativeUri(uri) {
+    try {
+      const a = document.createElement('a');
+      a.href = uri;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) {
+      try { window.location.assign(uri); } catch (err) {}
+    }
+  }
+
+  let ringInterval = null;
+  function playPhoneRingTone() {
+    stopPhoneRingTone();
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const ringOnce = () => {
+        if (ctx.state === "closed") return;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc1.frequency.value = 440;
+        osc2.frequency.value = 480;
+        gain.gain.value = 0.04;
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start();
+        osc2.start();
+        setTimeout(() => {
+          try { osc1.stop(); osc2.stop(); } catch (e) {}
+        }, 700);
+      };
+      ringOnce();
+      ringInterval = setInterval(ringOnce, 2000);
+      window._activeRingCtx = ctx;
+    } catch (e) {}
+  }
+
+  function stopPhoneRingTone() {
+    if (ringInterval) {
+      clearInterval(ringInterval);
+      ringInterval = null;
+    }
+    if (window._activeRingCtx) {
+      try { window._activeRingCtx.close(); } catch (e) {}
+      window._activeRingCtx = null;
+    }
+  }
+
+  function buildUniversalSmsUri(phone, bodyText) {
+    const cleanPhone = phone.replace(/[^+0-9]/g, '');
+    // `sms:+15551234567?&body=...` works across iOS iMessage, macOS Messages, Android SMS, and Windows Phone Link
+    return `sms:${cleanPhone}?&body=${encodeURIComponent(bodyText)}`;
+  }
+
   async function placeDirectPhoneCall(label, rawPhone, spokenMessage = "") {
     const toPhone = normalizeUSPhone(rawPhone);
     if (!toPhone) {
@@ -2296,14 +2450,19 @@
     logCommsEvent("out", "CALL", label, toPhone, spokenMessage || "Outbound voice call via iPhone");
 
     const overlay = document.getElementById('call-overlay');
-    document.getElementById('call-status').innerText = "CALLING THROUGH YOUR IPHONE...";
+    document.getElementById('call-status').innerText = "RINGING THROUGH YOUR IPHONE...";
     document.getElementById('call-party').innerText = label.toUpperCase();
     document.getElementById('call-number-display').innerText = toPhone;
-    document.getElementById('call-briefing-preview').innerText = spokenMessage || "iPhone Handoff / Cellular & FaceTime voice link active.";
+    document.getElementById('call-briefing-preview').innerText = spokenMessage || "iPhone Cellular / FaceTime Audio bridge active. Tap IPHONE CELLULAR or FACETIME AUDIO below if your browser prompts.";
     document.getElementById('native-tel-link').href = `tel:${toPhone}`;
     document.getElementById('facetime-audio-link').href = `facetime-audio:${toPhone}`;
     document.getElementById('facetime-video-link').href = `facetime:${toPhone}`;
     overlay.style.display = "flex";
+
+    // Trigger native phone/FaceTime handler immediately inside user click gesture
+    launchNativeUri(`tel:${toPhone}`);
+    playPhoneRingTone();
+    startCallTimer();
 
     if (vault.relayConfig.mode === "twilio" && vault.relayConfig.twilioSid && vault.relayConfig.twilioToken && vault.relayConfig.twilioFrom) {
       try {
@@ -2324,7 +2483,6 @@
         if (res.ok) {
           document.getElementById('call-status').innerText = "CELLULAR CALL RINGING YOUR IPHONE!";
           speak(`Placing cellular call to ${toPhone} now.`);
-          startCallTimer();
           return;
         }
       } catch (e) {}
@@ -2338,25 +2496,23 @@
           body: JSON.stringify({ action: "call", to: toPhone, name: label, message: spokenMessage })
         });
         speak(`Webhook call signal dispatched to ${toPhone}.`);
-        startCallTimer();
         return;
       } catch (e) {}
     }
 
-    speak(`Connecting call to ${label} directly through your iPhone.`);
-    try { window.location.href = `tel:${toPhone}`; } catch (e) {}
-    startCallTimer();
+    speak(`Calling ${label} at ${toPhone} through your iPhone.`);
 
     if (spokenMessage) {
       setTimeout(() => {
         if (overlay.style.display === "flex" && pendingCallBriefing) {
           answerActiveCall();
         }
-      }, 2800);
+      }, 3200);
     }
   }
 
   function answerActiveCall() {
+    stopPhoneRingTone();
     document.getElementById('call-status').innerText = "CALL CONNECTED";
     if (pendingCallBriefing) {
       const msg = pendingCallBriefing;
@@ -2366,6 +2522,7 @@
   }
 
   function endCall() {
+    stopPhoneRingTone();
     clearInterval(callTimerInterval);
     pendingCallBriefing = "";
     document.getElementById('call-overlay').style.display = "none";
@@ -2405,8 +2562,12 @@
     const toPhone = normalizeUSPhone(rawPhone);
     const contactMatch = vault.contacts.find(c => c.phone === toPhone);
     const label = contactMatch ? contactMatch.name : toPhone;
+    const smsUri = buildUniversalSmsUri(toPhone, text);
 
-    logCommsEvent("out", "SMS", label, toPhone, text);
+    // Launch native iMessage / SMS app immediately while inside the user click gesture
+    launchNativeUri(smsUri);
+
+    logCommsEvent("out", "SMS", label, toPhone, `${text} <br><a href="${smsUri}" style="color:var(--cyan); text-decoration:underline; font-size:0.68rem;">[OPEN IN IMESSAGE / SMS]</a>`);
     if (!customText) input.value = '';
 
     if (vault.relayConfig.mode === "twilio" && vault.relayConfig.twilioSid && vault.relayConfig.twilioToken && vault.relayConfig.twilioFrom) {
@@ -2443,10 +2604,7 @@
       } catch (e) {}
     }
 
-    speak(`Sending message to ${label} directly through your iPhone.`);
-    try {
-      window.location.href = `sms:${toPhone}&body=${encodeURIComponent(text)}`;
-    } catch (e) {}
+    speak(`Opening iMessage and SMS to ${label} with your message ready.`);
   }
 
   setInterval(async () => {
@@ -2491,6 +2649,7 @@
         <div class="item-top">
           <span>${ev.date ? ev.date + ' // ' : ''}${formatTime12(ev.time)}</span>
           <div style="display:flex; gap:6px;">
+            <span style="cursor:pointer; color:var(--green);" onclick="pushSingleEventToAppleCalendarById(${ev.id})" title="Export to Apple/iPhone Calendar">[+APPLE]</span>
             <span style="cursor:pointer; color:var(--amber);" onclick="startEditCalendarEvent(${ev.id})">[EDIT]</span>
             <span style="cursor:pointer; color:var(--red);" onclick="deleteCalendarEvent(${ev.id})">[REMOVE]</span>
           </div>
@@ -2500,6 +2659,14 @@
       `;
       list.appendChild(div);
     });
+  }
+
+  function pushSingleEventToAppleCalendarById(id) {
+    const ev = vault.calendarEvents.find(e => e.id === id);
+    if (ev) {
+      pushSingleEventToAppleCalendar(ev);
+      speak(`Exported ${ev.title} to your Apple Calendar.`);
+    }
   }
 
   function startEditCalendarEvent(id) {
@@ -2599,13 +2766,15 @@
   }
 
   function parseIcsContent(icsText, isLivePoll = false) {
-    const blocks = icsText.split("BEGIN:VEVENT");
+    // Unfold RFC 5545 folded lines (CRLF + space/tab)
+    const unfolded = icsText.replace(/\r?\n[ \t]/g, "");
+    const blocks = unfolded.split("BEGIN:VEVENT");
     let count = 0;
 
     for (let i = 1; i < blocks.length; i++) {
-      const summaryMatch = blocks[i].match(/SUMMARY:(.*)/);
-      const locMatch = blocks[i].match(/LOCATION:(.*)/);
-      const dtMatch = blocks[i].match(/DTSTART[^:]*:(\d{8})(?:T(\d{4}))?/);
+      const summaryMatch = blocks[i].match(/^SUMMARY[^:]*:(.*)$/im);
+      const locMatch = blocks[i].match(/^LOCATION[^:]*:(.*)$/im);
+      const dtMatch = blocks[i].match(/^DTSTART[^:]*:(\d{8})(?:T(\d{4,6})(Z)?)?/im);
       if (summaryMatch) {
         let dateStr = new Date().toISOString().slice(0, 10);
         let timeStr = "09:00";
@@ -2615,12 +2784,27 @@
         }
         if (dtMatch && dtMatch[2]) {
           const rawT = dtMatch[2];
-          timeStr = `${rawT.slice(0, 2)}:${rawT.slice(2, 4)}`;
+          let hh = parseInt(rawT.slice(0, 2), 10);
+          let mm = parseInt(rawT.slice(2, 4), 10);
+          // Convert UTC (Z) timestamps from iCloud feeds into local device time
+          if (dtMatch[3] === "Z") {
+            const utcDate = new Date(Date.UTC(
+              parseInt(dtMatch[1].slice(0, 4), 10),
+              parseInt(dtMatch[1].slice(4, 6), 10) - 1,
+              parseInt(dtMatch[1].slice(6, 8), 10),
+              hh,
+              mm
+            ));
+            dateStr = `${utcDate.getFullYear()}-${String(utcDate.getMonth() + 1).padStart(2, '0')}-${String(utcDate.getDate()).padStart(2, '0')}`;
+            hh = utcDate.getHours();
+            mm = utcDate.getMinutes();
+          }
+          timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
         }
-        const titleClean = summaryMatch[1].trim();
-        const locClean = locMatch ? locMatch[1].trim() : "";
+        const titleClean = summaryMatch[1].replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\n/gi, " ").trim();
+        const locClean = locMatch ? locMatch[1].replace(/\\,/g, ",").replace(/\\;/g, ";").trim() : "";
         const exists = vault.calendarEvents.some(e => e.date === dateStr && e.time === timeStr && e.title === titleClean);
-        if (!exists) {
+        if (!exists && titleClean) {
           vault.calendarEvents.push({
             id: Date.now() + i,
             date: dateStr,
@@ -2647,6 +2831,7 @@
     } else if (!isLivePoll) {
       speak("Apple calendar file verified.");
     }
+    return count;
   }
 
   function handleIcsUpload(event) {
@@ -2805,7 +2990,7 @@
 
   function handleCommand(rawCmd) {
     logMessage(getHonorific().toUpperCase(), rawCmd, "user");
-    let cmd = rawCmd.replace(/^(hey\s+|ok\s+|yo\s+)?(jarvis|jarvas)[,\s]*/i, "").trim();
+    let cmd = rawCmd.replace(/^(hey\s+|ok\s+|yo\s+)?(jarvis|jarvas|jarves|jarv)[,\s]*/i, "").trim();
     const lower = cmd.toLowerCase();
 
     if (!cmd) {
@@ -2899,82 +3084,213 @@
   }
 
   // =========================================================================
-  // 18. CONTINUOUS "JARVIS" WAKE-WORD ENGINE
+  // 18. CONTINUOUS "JARVIS" / "JARVAS" WAKE-WORD & DIRECT VOICE ENGINE
   // =========================================================================
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let alwaysOnMode = false;
+  let oneShotMode = false;
   let awaitingFollowUp = false;
   let followUpTimer = null;
+  let lastHandledTranscript = "";
+  let lastHandledAt = 0;
 
-  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-US';
+  function updateMicUI(isActive, statusLabel = null) {
+    const micBtn = document.getElementById('mic-btn');
+    const wakeInd = document.getElementById('wake-indicator');
+    const coreLbl = document.getElementById('core-label');
+    const wakeTxt = document.getElementById('wake-text');
 
-    recognition.onstart = () => {
-      document.getElementById('mic-btn').innerText = 'LISTENING ("JARVIS")';
-      document.getElementById('wake-indicator').classList.add('active');
-      document.getElementById('core-label').innerHTML = 'J.A.R.V.I.S.<br>LISTENING';
-    };
-
-    recognition.onresult = (event) => {
-      if (isSpeaking) return;
-      const lastResult = event.results[event.results.length - 1];
-      const transcript = lastResult[0].transcript.trim();
-      const lower = transcript.toLowerCase();
-      const wakeRegex = /\b(jarvis|jarvas|jarves|jarv)\b/i;
-
-      if (lastResult.isFinal) {
-        if (wakeRegex.test(lower)) {
-          const reactor = document.getElementById('arc-reactor');
-          reactor.classList.add('awake');
-          setTimeout(() => reactor.classList.remove('awake'), 2500);
-
-          const afterWake = transcript.split(wakeRegex).pop().trim();
-          if (afterWake && afterWake.length > 2) {
-            awaitingFollowUp = false;
-            handleCommand(afterWake);
-          } else {
-            awaitingFollowUp = true;
-            clearTimeout(followUpTimer);
-            followUpTimer = setTimeout(() => { awaitingFollowUp = false; }, 10000);
-            speak(`Yes, ${getHonorific()}? I am listening.`);
-          }
-        } else if (awaitingFollowUp) {
-          awaitingFollowUp = false;
-          clearTimeout(followUpTimer);
-          handleCommand(transcript);
-        }
-      }
-    };
-
-    recognition.onend = () => {
-      if (alwaysOnMode) {
-        try { recognition.start(); } catch (err) {}
-      } else {
-        document.getElementById('mic-btn').innerText = 'ARM "JARVIS"';
-        document.getElementById('wake-indicator').classList.remove('active');
-        document.getElementById('core-label').innerHTML = 'J.A.R.V.I.S.<br>TAP TO ARM';
-      }
-    };
+    if (isActive) {
+      if (micBtn) micBtn.innerText = alwaysOnMode ? 'LISTENING ("JARVIS")' : 'ARM "JARVIS"';
+      if (wakeInd) wakeInd.classList.add('active');
+      if (coreLbl) coreLbl.innerHTML = 'J.A.R.V.I.S.<br>LISTENING';
+      if (wakeTxt && statusLabel) wakeTxt.innerText = statusLabel;
+    } else {
+      if (micBtn) micBtn.innerText = 'ARM "JARVIS"';
+      if (wakeInd) wakeInd.classList.remove('active');
+      if (coreLbl) coreLbl.innerHTML = 'J.A.R.V.I.S.<br>TAP TO ARM';
+      if (wakeTxt) wakeTxt.innerText = statusLabel || 'SAY "JARVIS" OR CLICK "SPEAK CMD"';
+    }
   }
 
-  function toggleAlwaysOnJarvis() {
-    if (!recognition) {
-      speak("Speech recognition requires Chrome or Safari with microphone access enabled.");
+  function createRecognitionInstance(continuousMode) {
+    if (!SpeechRecognitionAPI) return null;
+    const rec = new SpeechRecognitionAPI();
+    rec.continuous = continuousMode;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.lang = 'en-US';
+
+    rec.onstart = () => {
+      updateMicUI(true, continuousMode ? 'LISTENING FOR "JARVIS" / "JARVAS"...' : 'SPEAK YOUR COMMAND NOW...');
+    };
+
+    rec.onresult = (event) => {
+      // Allow user to interrupt J.A.R.V.I.S. speech if they say "Jarvis"
+      let finalChunk = "";
+      let interimChunk = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        if (res.isFinal) {
+          finalChunk += " " + res[0].transcript;
+        } else {
+          interimChunk += " " + res[0].transcript;
+        }
+      }
+
+      const livePreview = (finalChunk || interimChunk).trim();
+      if (livePreview) {
+        const wakeTxt = document.getElementById('wake-text');
+        if (wakeTxt) wakeTxt.innerText = `HEARD: "${livePreview}"`;
+      }
+
+      if (!finalChunk.trim()) return;
+
+      const transcript = finalChunk.trim();
+      const now = Date.now();
+      if (transcript === lastHandledTranscript && (now - lastHandledAt) < 1500) return;
+      lastHandledTranscript = transcript;
+      lastHandledAt = now;
+
+      // Cancel any ongoing speech so J.A.R.V.I.S. listens immediately
+      if (isSpeaking) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        resetSpeakingVisuals();
+      }
+
+      if (oneShotMode) {
+        oneShotMode = false;
+        handleCommand(transcript);
+        return;
+      }
+
+      const lower = transcript.toLowerCase();
+      const wakeRegex = /\b(jarvis|jarvas|jarves|jarv|travis|service)\b/i;
+
+      if (wakeRegex.test(lower)) {
+        const reactor = document.getElementById('arc-reactor');
+        if (reactor) {
+          reactor.classList.add('awake');
+          setTimeout(() => reactor.classList.remove('awake'), 2500);
+        }
+
+        const afterWake = transcript.split(wakeRegex).pop().replace(/^[,.\s!?]+/, '').trim();
+        if (afterWake && afterWake.length > 1) {
+          awaitingFollowUp = false;
+          handleCommand(afterWake);
+        } else {
+          awaitingFollowUp = true;
+          clearTimeout(followUpTimer);
+          followUpTimer = setTimeout(() => { awaitingFollowUp = false; }, 12000);
+          speak(`Yes, ${getHonorific()}? I am listening.`);
+        }
+      } else if (awaitingFollowUp) {
+        awaitingFollowUp = false;
+        clearTimeout(followUpTimer);
+        handleCommand(transcript);
+      }
+    };
+
+    rec.onerror = (event) => {
+      const err = event.error || "unknown";
+      if (err === "no-speech" || err === "aborted") {
+        // Normal silence timeout; onend will restart if alwaysOnMode is true
+        return;
+      }
+      logMessage("VOICE-ENGINE", `Microphone notice (${err}). If opened as a local file, use Chrome/Safari and allow microphone access.`, "alert");
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        alwaysOnMode = false;
+        oneShotMode = false;
+        updateMicUI(false, "MIC BLOCKED — ALLOW MICROPHONE IN BROWSER SETTINGS");
+        speak("Microphone access was blocked by your browser. Please allow microphone permission or type your command in the console below.");
+      }
+    };
+
+    rec.onend = () => {
+      if (alwaysOnMode) {
+        setTimeout(() => {
+          if (!alwaysOnMode) return;
+          try {
+            recognition = createRecognitionInstance(true);
+            recognition.start();
+          } catch (err) {}
+        }, 200);
+      } else {
+        oneShotMode = false;
+        updateMicUI(false);
+      }
+    };
+
+    return rec;
+  }
+
+  async function ensureMicrophonePermission() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        return true;
+      } catch (e) {
+        logMessage("VOICE-ENGINE", "Microphone permission denied or unavailable.", "alert");
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function toggleAlwaysOnJarvis() {
+    if (!SpeechRecognitionAPI) {
+      speak("Your browser does not support built-in voice recognition. Please open this file in Google Chrome, Microsoft Edge, or Apple Safari, or type commands in the console below.");
       return;
     }
+
     alwaysOnMode = !alwaysOnMode;
+    oneShotMode = false;
+
     if (alwaysOnMode) {
+      const micOk = await ensureMicrophonePermission();
+      if (!micOk) {
+        alwaysOnMode = false;
+        updateMicUI(false, "MIC ACCESS REQUIRED");
+        speak("Please allow microphone access in your browser to use hands-free Jarvis commands.");
+        return;
+      }
       try {
+        if (recognition) { try { recognition.abort(); } catch (e) {} }
+        recognition = createRecognitionInstance(true);
         recognition.start();
-        speak(`Wake-word listener armed, ${getHonorific()}.`);
-      } catch (e) {}
+        speak(`Wake-word listener armed, ${getHonorific()}. Say Jarvis followed by your command.`);
+      } catch (e) {
+        logMessage("VOICE-ENGINE", `Could not start voice listener: ${e.message}`, "alert");
+      }
     } else {
-      recognition.stop();
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      updateMicUI(false);
       speak("Listener on standby.");
+    }
+  }
+
+  async function triggerOneShotVoiceCommand() {
+    if (!SpeechRecognitionAPI) {
+      speak("Voice recognition requires Chrome, Edge, or Safari.");
+      return;
+    }
+    const micOk = await ensureMicrophonePermission();
+    if (!micOk) {
+      speak("Please allow microphone access in your browser.");
+      return;
+    }
+    alwaysOnMode = false;
+    oneShotMode = true;
+    try {
+      if (recognition) { try { recognition.abort(); } catch (e) {} }
+      recognition = createRecognitionInstance(false);
+      recognition.start();
+    } catch (e) {
+      oneShotMode = false;
+      logMessage("VOICE-ENGINE", `One-shot mic error: ${e.message}`, "alert");
     }
   }
 
