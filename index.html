@@ -771,56 +771,70 @@
   </div>
 </div>
 
-<!-- MANDATORY PRE-LOGIN FULL PHONE & MULTI-DEVICE SYNC GATE -->
+<!-- MANDATORY PRE-LOGIN FULL PHONE & MULTI-DEVICE SYNC GATE (PER-SECTION PASSWORDS, CONTACTS OPTIONAL) -->
 <div id="login-onboarding-screen">
   <div class="onboarding-card">
-    <div class="onboarding-title">J.A.R.V.I.S. // MANDATORY FULL-PHONE & MULTI-DEVICE LOGIN</div>
+    <div class="onboarding-title">J.A.R.V.I.S. // FULL-PHONE & MULTI-DEVICE LOGIN</div>
     <div class="onboarding-sub">
-      All fields and phone connections below are required before logging in so J.A.R.V.I.S. has full access to your iPhone and runs your same account simultaneously across all your devices.
+      Enter your details and password for each connected section below before logging in. Contacts are optional at login—you can add them by phone number anytime after logging in.
     </div>
 
     <!-- Live Mandatory Requirements Checklist -->
     <div class="gate-checklist" id="gate-checklist">
-      <div class="gate-item" id="chk-name">✖ 1. Full Operator Name</div>
-      <div class="gate-item" id="chk-phone">✖ 2. Primary iPhone Number</div>
-      <div class="gate-item" id="chk-apple">✖ 3. Apple ID / iCloud Email</div>
-      <div class="gate-item" id="chk-gmail">✖ 4. Gmail Account Address</div>
-      <div class="gate-item" id="chk-cal">✖ 5. iCloud Calendar Link or .ICS</div>
-      <div class="gate-item" id="chk-contacts">✖ 6. iPhone Contacts Synced (.VCF/API)</div>
-      <div class="gate-item" id="chk-account">✖ 7. Multi-Device Account ID & Key</div>
-      <div class="gate-item" id="chk-perms">✖ 8. Full iPhone Bridge & Permissions</div>
+      <div class="gate-item" id="chk-identity">✖ 1. Operator Name, iPhone # & Passcode</div>
+      <div class="gate-item" id="chk-apple">✖ 2. Apple ID / iCloud Email & Password</div>
+      <div class="gate-item" id="chk-gmail">✖ 3. Gmail Address & Password</div>
+      <div class="gate-item" id="chk-cal">✖ 4. iCloud Calendar Link/.ICS & Password</div>
+      <div class="gate-item" id="chk-account">✖ 5. Multi-Device Account ID & Passcode</div>
+      <div class="gate-item" id="chk-perms">✖ 6. Full iPhone Bridge, Perms & PIN</div>
     </div>
 
-    <div class="ob-grid-2">
-      <div class="ob-field-group">
-        <label class="ob-label"><span>1. YOUR FULL NAME *</span></label>
-        <input type="text" id="ob-name" class="hud-input" placeholder="Required: Enter your name" oninput="validateLoginGate()">
-      </div>
-      <div class="ob-field-group">
-        <label class="ob-label"><span>2. PRIMARY IPHONE # *</span></label>
-        <input type="tel" id="ob-phone" class="hud-input" placeholder="Required: +1 (555) 000-0000" oninput="validateLoginGate()">
+    <!-- Section 1: Operator & Primary iPhone + Section Password -->
+    <div style="background:rgba(0,240,255,0.04); border:1px solid var(--cyan-dim); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+      <div class="ob-label"><span>SECTION 1: OPERATOR & PRIMARY IPHONE CREDENTIALS *</span></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+        <input type="text" id="ob-name" class="hud-input" placeholder="Full Name *" oninput="validateLoginGate()">
+        <input type="tel" id="ob-phone" class="hud-input" placeholder="iPhone # (+1...) *" oninput="validateLoginGate()">
+        <input type="password" id="ob-phone-pass" class="hud-input" placeholder="iPhone Passcode *" oninput="validateLoginGate()">
       </div>
     </div>
 
-    <div class="ob-grid-2">
-      <div class="ob-field-group">
-        <label class="ob-label"><span>3. APPLE ID / ICLOUD EMAIL *</span></label>
-        <input type="email" id="ob-email" class="hud-input" placeholder="Required: you@icloud.com" oninput="validateLoginGate()">
-      </div>
-      <div class="ob-field-group">
-        <label class="ob-label"><span>4. GMAIL ADDRESS *</span></label>
-        <input type="email" id="ob-gmail" class="hud-input" placeholder="Required: you@gmail.com" oninput="validateLoginGate()">
+    <!-- Section 2: Apple ID / iCloud + Password -->
+    <div style="background:rgba(0,240,255,0.04); border:1px solid var(--cyan-dim); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+      <div class="ob-label"><span>SECTION 2: APPLE ID / ICLOUD ACCOUNT *</span></div>
+      <div class="ob-grid-2">
+        <input type="email" id="ob-email" class="hud-input" placeholder="Apple ID / iCloud Email *" oninput="validateLoginGate()">
+        <input type="password" id="ob-apple-pass" class="hud-input" placeholder="Apple ID / iCloud Password *" oninput="validateLoginGate()">
       </div>
     </div>
 
-    <!-- Cross-Device Shared Account Credentials -->
-    <div class="ob-grid-2" style="background:rgba(0,240,255,0.05); border:1px solid var(--cyan-dim); padding:8px;">
+    <!-- Section 3: Gmail Account + Password -->
+    <div style="background:rgba(0,240,255,0.04); border:1px solid var(--cyan-dim); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+      <div class="ob-label"><span>SECTION 3: GMAIL ACCOUNT *</span></div>
+      <div class="ob-grid-2">
+        <input type="email" id="ob-gmail" class="hud-input" placeholder="Gmail Address (you@gmail.com) *" oninput="validateLoginGate()">
+        <input type="password" id="ob-gmail-pass" class="hud-input" placeholder="Gmail Password *" oninput="validateLoginGate()">
+      </div>
+    </div>
+
+    <!-- Section 4: Live iCloud Calendar + Password -->
+    <div style="background:rgba(0,240,255,0.04); border:1px solid var(--cyan-dim); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+      <div class="ob-label"><span>SECTION 4: LIVE ICLOUD CALENDAR SYNC *</span></div>
+      <div class="input-row">
+        <input type="text" id="ob-icloud-cal" class="hud-input" style="flex:1;" placeholder="iCloud webcal:// link OR click IMPORT .ICS -> *" oninput="validateLoginGate()">
+        <input type="password" id="ob-cal-pass" class="hud-input" style="width: 170px;" placeholder="Calendar Password *" oninput="validateLoginGate()">
+        <button class="hud-btn amber" type="button" onclick="document.getElementById('ics-file-input').click()">IMPORT .ICS</button>
+      </div>
+    </div>
+
+    <!-- Section 5: Cross-Device Shared Account Credentials -->
+    <div class="ob-grid-2" style="background:rgba(0,240,255,0.05); border:1px solid var(--cyan-dim); padding:7px 9px;">
       <div class="ob-field-group">
-        <label class="ob-label"><span>7A. MULTI-DEVICE ACCOUNT ID *</span></label>
+        <label class="ob-label"><span>SECTION 5A: MULTI-DEVICE ACCOUNT ID *</span></label>
         <input type="text" id="ob-sync-id" class="hud-input" placeholder="e.g. tony-iphone-hub-01" oninput="validateLoginGate()">
       </div>
       <div class="ob-field-group">
-        <label class="ob-label"><span>7B. SHARED SYNC PASSCODE *</span></label>
+        <label class="ob-label"><span>SECTION 5B: SHARED SYNC PASSCODE *</span></label>
         <input type="password" id="ob-sync-pass" class="hud-input" placeholder="Same passcode on all devices" oninput="validateLoginGate()">
       </div>
       <div style="grid-column: span 2; font-size:0.68rem; color:rgba(0,240,255,0.85); display:flex; justify-content:space-between; align-items:center;">
@@ -829,32 +843,25 @@
       </div>
     </div>
 
-    <div class="ob-field-group">
-      <label class="ob-label"><span>5. LIVE ICLOUD CALENDAR SYNC (WEBCAL URL OR .ICS FILE) *</span></label>
-      <div class="input-row">
-        <input type="text" id="ob-icloud-cal" class="hud-input" style="flex:1;" placeholder="Paste iCloud webcal:// link OR click IMPORT .ICS ->" oninput="validateLoginGate()">
-        <button class="hud-btn amber" type="button" onclick="document.getElementById('ics-file-input').click()">IMPORT .ICS</button>
-      </div>
-    </div>
-
-    <div class="ob-field-group">
-      <label class="ob-label"><span>6 & 8. FULL IPHONE CONTACTS & HARDWARE PERMISSIONS *</span></label>
+    <!-- Section 6: Full iPhone Bridge & Hardware Permissions + Bridge Password -->
+    <div style="background:rgba(0,255,136,0.04); border:1px solid rgba(0,255,136,0.35); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+      <div class="ob-label"><span>SECTION 6: FULL IPHONE BRIDGE & PERMISSIONS * (CONTACTS OPTIONAL — ADD LATER)</span></div>
       <div class="apple-badge">
         <input type="checkbox" id="ob-apple-connect" onchange="validateLoginGate()">
         <label for="ob-apple-connect">Authorize Full iPhone Access (Phone, FaceTime, iMessage, Calendar, Mail, Notes, Reminders, Maps, Shortcuts, Sensors & Instant Calendar Alerts)</label>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-        <button class="hud-btn green" type="button" id="btn-grant-perms" onclick="requestFullIPhoneHardwareAccess()">1. GRANT IPHONE SENSORS & NOTIFICATIONS</button>
-        <button class="hud-btn amber" type="button" onclick="syncDevicePhoneContacts()">2. SYNC IPHONE CONTACTS API</button>
-        <button class="hud-btn" type="button" onclick="document.getElementById('vcf-file-input').click()">OR IMPORT APPLE .VCF</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <input type="password" id="ob-bridge-pass" class="hud-input" style="width: 195px;" placeholder="iPhone Bridge Password *" oninput="validateLoginGate()">
+        <button class="hud-btn green" type="button" id="btn-grant-perms" onclick="requestFullIPhoneHardwareAccess()">GRANT IPHONE SENSORS & ALERTS</button>
+        <button class="hud-btn" type="button" onclick="syncDevicePhoneContacts()">OPTIONAL: SYNC CONTACTS NOW</button>
       </div>
-      <div id="ob-contacts-status" style="font-size:0.7rem; color:var(--amber); margin-top:2px;">
-        Status: Waiting for iPhone contacts sync (.vcf or Contacts API) and sensor permission grant...
+      <div id="ob-contacts-status" style="font-size:0.69rem; color:var(--cyan);">
+        Contacts are optional to log in — you can add contacts by phone number anytime inside the HUD.
       </div>
     </div>
 
-    <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:4px;">
-      <span id="gate-lock-msg" style="font-size:0.71rem; color:var(--red);">LOCKED: Complete all 8 required items above to unlock login.</span>
+    <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:2px;">
+      <span id="gate-lock-msg" style="font-size:0.71rem; color:var(--red);">LOCKED: Complete all 6 required sections & passwords above to unlock login.</span>
       <button class="hud-btn green" id="btn-complete-login" disabled style="padding: 9px 18px; font-size:0.74rem;" onclick="completeInitialLogin()">LOGIN & LAUNCH FULL IPHONE HUD</button>
     </div>
   </div>
@@ -1135,7 +1142,7 @@
         <input type="text" id="contact-search-input" class="hud-input" style="flex:1;" placeholder="Search your iPhone contacts..." oninput="renderContacts()">
       </div>
       <div class="input-row">
-        <input type="text" id="new-contact-name" class="hud-input" style="width: 38%;" placeholder="Name">
+        <input type="text" id="new-contact-name" class="hud-input" style="width: 38%;" placeholder="Name (optional)">
         <input type="tel" id="new-contact-phone" class="hud-input" style="flex: 1;" placeholder="Phone #">
         <button class="hud-btn" onclick="addPersonalContact()">+ ADD</button>
       </div>
@@ -1179,11 +1186,16 @@
     onboardingCompleted: false,
     userName: "",
     userPhone: "",
+    phonePasscode: "",
     userEmail: "",
+    applePassword: "",
     userGmail: "",
+    gmailPassword: "",
     icloudCalUrl: "",
+    calendarPassword: "",
     icsImported: false,
     permissionsGranted: false,
+    bridgePassword: "",
     syncAccountId: "",
     syncPasscode: "",
     appleBridgeEnabled: false,
@@ -1395,42 +1407,43 @@
   function validateLoginGate() {
     const nameVal = document.getElementById('ob-name').value.trim();
     const phoneDigits = document.getElementById('ob-phone').value.replace(/\D/g, '');
+    const phonePass = document.getElementById('ob-phone-pass').value.trim();
     const appleEmail = document.getElementById('ob-email').value.trim();
+    const applePass = document.getElementById('ob-apple-pass').value.trim();
     const gmailVal = document.getElementById('ob-gmail').value.trim();
+    const gmailPass = document.getElementById('ob-gmail-pass').value.trim();
     const icloudUrl = document.getElementById('ob-icloud-cal').value.trim();
+    const calPass = document.getElementById('ob-cal-pass').value.trim();
     const syncId = document.getElementById('ob-sync-id').value.trim();
     const syncPass = document.getElementById('ob-sync-pass').value.trim();
+    const bridgePass = document.getElementById('ob-bridge-pass').value.trim();
     const appleChecked = document.getElementById('ob-apple-connect').checked;
 
-    const hasName = nameVal.length >= 2;
-    const hasPhone = phoneDigits.length >= 10;
-    const hasApple = isValidEmail(appleEmail);
-    const hasGmail = isValidEmail(gmailVal);
-    const hasCalendar = icloudUrl.length > 6 || vault.icsImported || vault.calendarEvents.length > 0;
-    const hasContacts = vault.contacts.length > 0;
+    const hasIdentity = nameVal.length >= 2 && phoneDigits.length >= 10 && phonePass.length >= 3;
+    const hasApple = isValidEmail(appleEmail) && applePass.length >= 4;
+    const hasGmail = isValidEmail(gmailVal) && gmailPass.length >= 4;
+    const hasCalendar = (icloudUrl.length > 6 || vault.icsImported || vault.calendarEvents.length > 0) && calPass.length >= 3;
     const hasAccount = syncId.length >= 3 && syncPass.length >= 4;
-    const hasPerms = appleChecked && vault.permissionsGranted;
+    const hasPerms = appleChecked && vault.permissionsGranted && bridgePass.length >= 3;
 
-    setGateCheck('chk-name', hasName, '1. Full Operator Name');
-    setGateCheck('chk-phone', hasPhone, '2. Primary iPhone Number');
-    setGateCheck('chk-apple', hasApple, '3. Apple ID / iCloud Email');
-    setGateCheck('chk-gmail', hasGmail, '4. Gmail Account Address');
-    setGateCheck('chk-cal', hasCalendar, '5. iCloud Calendar Link or .ICS');
-    setGateCheck('chk-contacts', hasContacts, `6. iPhone Contacts (${vault.contacts.length} synced)`);
-    setGateCheck('chk-account', hasAccount, '7. Multi-Device Account ID & Key');
-    setGateCheck('chk-perms', hasPerms, '8. Full iPhone Bridge & Permissions');
+    setGateCheck('chk-identity', hasIdentity, '1. Operator Name, iPhone # & Passcode');
+    setGateCheck('chk-apple', hasApple, '2. Apple ID / iCloud Email & Password');
+    setGateCheck('chk-gmail', hasGmail, '3. Gmail Address & Password');
+    setGateCheck('chk-cal', hasCalendar, '4. iCloud Calendar Link/.ICS & Password');
+    setGateCheck('chk-account', hasAccount, '5. Multi-Device Account ID & Passcode');
+    setGateCheck('chk-perms', hasPerms, '6. Full iPhone Bridge, Perms & PIN');
 
-    const allReady = hasName && hasPhone && hasApple && hasGmail && hasCalendar && hasContacts && hasAccount && hasPerms;
+    const allReady = hasIdentity && hasApple && hasGmail && hasCalendar && hasAccount && hasPerms;
     const loginBtn = document.getElementById('btn-complete-login');
     const lockMsg = document.getElementById('gate-lock-msg');
 
     loginBtn.disabled = !allReady;
     if (allReady) {
       lockMsg.style.color = "var(--green)";
-      lockMsg.innerText = "ALL 8 PHONE & MULTI-DEVICE REQUIREMENTS VERIFIED — READY TO LOGIN.";
+      lockMsg.innerText = "ALL 6 SECTIONS & PASSWORDS VERIFIED — READY TO LOGIN (CONTACTS CAN BE ADDED LATER).";
     } else {
       lockMsg.style.color = "var(--red)";
-      lockMsg.innerText = "LOCKED: Complete all 8 required items above to unlock login.";
+      lockMsg.innerText = "LOCKED: Complete all 6 required sections & passwords above to unlock login.";
     }
     return allReady;
   }
@@ -1456,13 +1469,18 @@
     if (found) {
       document.getElementById('ob-name').value = vault.userName || "";
       document.getElementById('ob-phone').value = vault.userPhone || "";
+      document.getElementById('ob-phone-pass').value = vault.phonePasscode || "";
       document.getElementById('ob-email').value = vault.userEmail || "";
+      document.getElementById('ob-apple-pass').value = vault.applePassword || "";
       document.getElementById('ob-gmail').value = vault.userGmail || "";
+      document.getElementById('ob-gmail-pass').value = vault.gmailPassword || "";
       document.getElementById('ob-icloud-cal').value = vault.icloudCalUrl || "";
+      document.getElementById('ob-cal-pass').value = vault.calendarPassword || "";
+      document.getElementById('ob-bridge-pass').value = vault.bridgePassword || "";
       document.getElementById('ob-apple-connect').checked = true;
       vault.permissionsGranted = true;
       validateLoginGate();
-      speak(`Account ${syncId} loaded from your other device with ${vault.contacts.length} contacts and ${vault.calendarEvents.length} calendar events.`);
+      speak(`Account ${syncId} loaded from your other device.`);
     } else {
       speak("No remote session found yet for that ID and Passcode. Complete the fields below to initialize this new multi-device account.");
     }
@@ -1619,9 +1637,14 @@
   function openOnboardingScreen() {
     document.getElementById('ob-name').value = vault.userName || "";
     document.getElementById('ob-phone').value = vault.userPhone || "";
+    document.getElementById('ob-phone-pass').value = vault.phonePasscode || "";
     document.getElementById('ob-email').value = vault.userEmail || "";
+    document.getElementById('ob-apple-pass').value = vault.applePassword || "";
     document.getElementById('ob-gmail').value = vault.userGmail || "";
+    document.getElementById('ob-gmail-pass').value = vault.gmailPassword || "";
     document.getElementById('ob-icloud-cal').value = vault.icloudCalUrl || "";
+    document.getElementById('ob-cal-pass').value = vault.calendarPassword || "";
+    document.getElementById('ob-bridge-pass').value = vault.bridgePassword || "";
     document.getElementById('ob-sync-id').value = vault.syncAccountId || "";
     document.getElementById('ob-sync-pass').value = vault.syncPasscode || "";
     document.getElementById('ob-apple-connect').checked = !!vault.appleBridgeEnabled;
@@ -1629,22 +1652,27 @@
       const permBtn = document.getElementById('btn-grant-perms');
       if (permBtn) permBtn.innerText = "✔ IPHONE PERMISSIONS VERIFIED";
     }
-    document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
+    document.getElementById('ob-contacts-status').innerText = `Contacts optional at login (${vault.contacts.length} currently saved — add by phone number anytime inside the HUD).`;
     validateLoginGate();
     document.getElementById('login-onboarding-screen').style.display = "flex";
   }
 
   function completeInitialLogin() {
     if (!validateLoginGate()) {
-      speak("All 8 required phone and account fields must be completed before logging in.");
+      speak("All 6 required sections and passwords must be completed before logging in.");
       return;
     }
 
     vault.userName = document.getElementById('ob-name').value.trim();
     vault.userPhone = normalizeUSPhone(document.getElementById('ob-phone').value.trim());
+    vault.phonePasscode = document.getElementById('ob-phone-pass').value.trim();
     vault.userEmail = document.getElementById('ob-email').value.trim();
+    vault.applePassword = document.getElementById('ob-apple-pass').value.trim();
     vault.userGmail = document.getElementById('ob-gmail').value.trim();
+    vault.gmailPassword = document.getElementById('ob-gmail-pass').value.trim();
     vault.icloudCalUrl = document.getElementById('ob-icloud-cal').value.trim();
+    vault.calendarPassword = document.getElementById('ob-cal-pass').value.trim();
+    vault.bridgePassword = document.getElementById('ob-bridge-pass').value.trim();
     vault.syncAccountId = document.getElementById('ob-sync-id').value.trim();
     vault.syncPasscode = document.getElementById('ob-sync-pass').value.trim();
     vault.appleBridgeEnabled = true;
@@ -1658,7 +1686,7 @@
       syncICloudCalendarFromUrl(vault.icloudCalUrl, false);
     }
 
-    speak(`Login verified, ${getHonorific()}. Full iPhone access, instant calendar alerts, and multi-device account ${vault.syncAccountId} are now live and synchronized.`);
+    speak(`Login verified, ${getHonorific()}. Full iPhone access, instant calendar alerts, and multi-device account ${vault.syncAccountId} are now live. You can add contacts by phone number anytime.`);
   }
 
   // =========================================================================
@@ -2070,16 +2098,17 @@
   function addPersonalContact() {
     const nameEl = document.getElementById('new-contact-name');
     const phoneEl = document.getElementById('new-contact-phone');
-    const name = nameEl.value.trim();
-    const phone = phoneEl.value.trim();
-    if (!name || !phone) {
-      speak(`Please enter both a contact name and phone number, ${getHonorific()}.`);
+    const rawPhone = phoneEl.value.trim();
+    if (!rawPhone) {
+      speak(`Please enter a phone number to add, ${getHonorific()}.`);
       return;
     }
+    const normalized = normalizeUSPhone(rawPhone);
+    const name = nameEl.value.trim() || normalized;
     vault.contacts.push({
       id: Date.now(),
       name: name,
-      phone: normalizeUSPhone(phone),
+      phone: normalized,
       email: "",
       quickDial: false
     });
@@ -2965,7 +2994,7 @@
     if (!vault.onboardingCompleted) {
       openOnboardingScreen();
       setTimeout(() => {
-        speak("System locked. Please complete all 8 phone and multi-device connection fields to unlock J.A.R.V.I.S.");
+        speak("System locked. Please complete all 6 phone and account sections with their passwords to unlock J.A.R.V.I.S.");
       }, 450);
     } else {
       document.getElementById('login-onboarding-screen').style.display = "none";
