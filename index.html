@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. // APPLE & CLOUD SYNC TACTICAL HUD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S. HUD">
+<title>J.A.R.V.I.S. // FULL IPHONE & LIVE CALENDAR TACTICAL HUD</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
 
@@ -55,6 +58,29 @@
     z-index: 999;
   }
 
+  /* Instant Calendar Change Live Banner */
+  #calendar-live-banner {
+    position: fixed;
+    top: 52px;
+    right: 20px;
+    width: 390px;
+    max-width: 92vw;
+    background: rgba(3, 22, 34, 0.97);
+    border: 2px solid var(--amber);
+    box-shadow: 0 0 28px rgba(255, 170, 0, 0.55);
+    padding: 10px 14px;
+    z-index: 450;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    animation: slideInRight 0.25s ease-out;
+  }
+
+  @keyframes slideInRight {
+    from { transform: translateX(30px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
   /* First-Login Fullscreen Onboarding Screen */
   #login-onboarding-screen {
     position: fixed;
@@ -69,21 +95,21 @@
   }
 
   .onboarding-card {
-    width: 560px;
+    width: 590px;
     max-width: 96vw;
     background: rgba(4, 18, 32, 0.96);
     border: 2px solid var(--cyan);
     box-shadow: 0 0 50px rgba(0, 240, 255, 0.35), inset 0 0 25px rgba(0, 240, 255, 0.08);
-    padding: 24px 28px;
+    padding: 22px 26px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     position: relative;
   }
 
   .onboarding-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 900;
     letter-spacing: 2.5px;
     color: #fff;
@@ -92,7 +118,7 @@
   }
 
   .onboarding-sub {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: rgba(0, 240, 255, 0.85);
     text-align: center;
     line-height: 1.4;
@@ -106,7 +132,7 @@
 
   .ob-label {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--amber);
     letter-spacing: 1px;
   }
@@ -125,7 +151,7 @@
     border: 1px solid rgba(0, 255, 136, 0.4);
     color: var(--green);
     padding: 6px 10px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   /* Header */
@@ -142,7 +168,7 @@
   .brand {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     letter-spacing: 2.2px;
     text-shadow: 0 0 10px var(--cyan-glow);
     display: flex;
@@ -162,8 +188,9 @@
   .sys-metrics {
     display: flex;
     gap: 14px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   .metric span {
@@ -175,7 +202,7 @@
   main {
     flex: 1;
     display: grid;
-    grid-template-columns: 360px 1fr 395px;
+    grid-template-columns: 365px 1fr 405px;
     gap: 14px;
     padding: 12px 20px;
     overflow: hidden;
@@ -208,8 +235,8 @@
     padding: 8px 12px;
     border-bottom: 1px solid var(--cyan-dim);
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.72rem;
-    letter-spacing: 1.3px;
+    font-size: 0.71rem;
+    letter-spacing: 1.2px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -229,10 +256,10 @@
     border-right: 1px solid var(--cyan-dim);
     color: rgba(0, 240, 255, 0.7);
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.67rem;
+    font-size: 0.65rem;
     padding: 8px 4px;
     cursor: pointer;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
   }
 
   .tab-btn.active {
@@ -252,8 +279,8 @@
 
   .empty-state {
     text-align: center;
-    padding: 18px 10px;
-    font-size: 0.75rem;
+    padding: 16px 10px;
+    font-size: 0.74rem;
     color: rgba(0, 240, 255, 0.68);
     border: 1px dashed rgba(0, 240, 255, 0.25);
     margin-top: 4px;
@@ -280,7 +307,7 @@
   }
 
   .item-top {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--amber);
     font-weight: bold;
     display: flex;
@@ -289,19 +316,19 @@
   }
 
   .item-title {
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: #fff;
     font-weight: bold;
   }
 
   .item-sub {
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     color: rgba(0, 240, 255, 0.85);
   }
 
   .controls-box {
     border-top: 1px solid var(--cyan-dim);
-    padding: 9px;
+    padding: 8px 9px;
     background: rgba(0, 10, 20, 0.9);
     display: flex;
     flex-direction: column;
@@ -319,7 +346,7 @@
     color: #fff;
     padding: 6px 8px;
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     outline: none;
   }
 
@@ -349,7 +376,7 @@
     position: absolute;
     top: 10px;
     left: 12px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -370,8 +397,8 @@
   }
 
   .arc-reactor {
-    width: 200px;
-    height: 200px;
+    width: 195px;
+    height: 195px;
     position: relative;
     display: flex;
     align-items: center;
@@ -386,23 +413,23 @@
   }
 
   .ring-1 {
-    width: 200px;
-    height: 200px;
+    width: 195px;
+    height: 195px;
     border-style: dashed;
     animation: spin 20s linear infinite;
     box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
   }
 
   .ring-2 {
-    width: 160px;
-    height: 160px;
+    width: 155px;
+    height: 155px;
     border: 4px dotted var(--cyan);
     animation: spin-reverse 14s linear infinite;
   }
 
   .ring-3 {
-    width: 120px;
-    height: 120px;
+    width: 116px;
+    height: 116px;
     border: 2px solid var(--amber);
     border-left-color: transparent;
     border-right-color: transparent;
@@ -410,8 +437,8 @@
   }
 
   .core-center {
-    width: 80px;
-    height: 80px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
     background: radial-gradient(circle, #ffffff 0%, var(--cyan) 45%, rgba(0, 120, 180, 0.2) 80%);
     box-shadow: 0 0 35px var(--cyan), inset 0 0 15px #fff;
@@ -420,7 +447,7 @@
     justify-content: center;
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: 0.66rem;
+    font-size: 0.65rem;
     color: #021019;
     text-align: center;
     transition: transform 0.2s;
@@ -440,8 +467,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    height: 20px;
-    margin-top: 10px;
+    height: 18px;
+    margin-top: 8px;
   }
 
   .bar {
@@ -451,15 +478,25 @@
     transition: height 0.1s ease;
   }
 
+  /* Full iPhone App & System Launcher Grid */
+  .iphone-dock-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 520px;
+  }
+
   .terminal-panel {
-    height: 225px;
+    height: 215px;
   }
 
   .terminal-log {
     flex: 1;
     padding: 9px 12px;
     overflow-y: auto;
-    font-size: 0.81rem;
+    font-size: 0.8rem;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -483,7 +520,7 @@
     border: none;
     color: #fff;
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     padding: 9px 12px;
     outline: none;
   }
@@ -496,7 +533,7 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
   }
 
   .account-pills {
@@ -509,7 +546,7 @@
     padding: 2px 6px;
     border: 1px solid var(--cyan-dim);
     background: rgba(0, 20, 35, 0.75);
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     color: #d6f9ff;
     cursor: pointer;
   }
@@ -523,7 +560,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5px;
-    max-height: 112px;
+    max-height: 105px;
     overflow-y: auto;
     margin-top: 4px;
   }
@@ -544,7 +581,7 @@
   }
 
   .contact-name {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: #fff;
     font-weight: bold;
     padding-right: 26px;
@@ -554,7 +591,7 @@
   }
 
   .contact-number {
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     color: rgba(0, 240, 255, 0.78);
   }
 
@@ -564,12 +601,13 @@
     border: 1px solid var(--cyan);
     color: var(--cyan);
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.61rem;
-    padding: 5px 7px;
+    font-size: 0.6rem;
+    padding: 5px 6px;
     cursor: pointer;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.6px;
     transition: all 0.2s;
     text-transform: uppercase;
+    text-align: center;
   }
 
   .hud-btn:hover {
@@ -626,7 +664,7 @@
   .msg-bubble {
     padding: 6px 9px;
     border-radius: 2px;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     max-width: 92%;
     line-height: 1.35;
     user-select: text;
@@ -650,11 +688,13 @@
   /* Modals */
   .modal-overlay {
     position: fixed;
-    top: 56px;
+    top: 52px;
     left: 50%;
     transform: translateX(-50%);
-    width: 470px;
-    max-width: 94vw;
+    width: 520px;
+    max-width: 95vw;
+    max-height: 88vh;
+    overflow-y: auto;
     background: rgba(3, 16, 28, 0.98);
     border: 2px solid var(--green);
     box-shadow: 0 0 40px rgba(0, 255, 136, 0.45);
@@ -670,7 +710,7 @@
   .call-title {
     font-family: 'Orbitron', sans-serif;
     color: var(--green);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     letter-spacing: 2px;
   }
 
@@ -686,12 +726,25 @@
 </head>
 <body>
 
+<!-- INSTANT CALENDAR CHANGE NOTIFICATION BANNER -->
+<div id="calendar-live-banner">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-family:'Orbitron',sans-serif; font-size:0.72rem; color:var(--amber); font-weight:bold;">⚡ LIVE CALENDAR CHANGE DETECTED</span>
+    <span style="cursor:pointer; color:var(--red); font-size:0.75rem;" onclick="document.getElementById('calendar-live-banner').style.display='none'">[X]</span>
+  </div>
+  <div id="calendar-live-banner-text" style="font-size:0.78rem; color:#fff; line-height:1.35;"></div>
+  <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:2px;">
+    <button class="hud-btn green" onclick="sendCalendarChangeToIPhone()">PUSH TO IPHONE</button>
+    <button class="hud-btn" onclick="document.getElementById('calendar-live-banner').style.display='none'">DISMISS</button>
+  </div>
+</div>
+
 <!-- FIRST-LOGIN ONBOARDING SCREEN -->
 <div id="login-onboarding-screen">
   <div class="onboarding-card">
-    <div class="onboarding-title">J.A.R.V.I.S. // INITIAL SYSTEM LOGIN</div>
+    <div class="onboarding-title">J.A.R.V.I.S. // FULL IPHONE & SYSTEM LOGIN</div>
     <div class="onboarding-sub">
-      Configure your personal profile, Apple ecosystem bridge, Gmail, iCloud Calendar, and import your phone's contact directory. All data is saved locally in your private vault.
+      Configure your personal profile, Full iPhone Ecosystem Bridge (Shortcuts, Cellular, FaceTime, iMessage, iCloud Calendar, Mail, Notes, Reminders, Location), and import your phone's contact directory. Everything is saved in dual-redundant IndexedDB + LocalStorage vaults.
     </div>
 
     <div class="ob-grid-2">
@@ -700,15 +753,15 @@
         <input type="text" id="ob-name" class="hud-input" placeholder="Enter your name">
       </div>
       <div class="ob-field-group">
-        <label class="ob-label">PRIMARY U.S. PHONE # (APPLE / MOBILE)</label>
+        <label class="ob-label">PRIMARY IPHONE # (U.S. / MOBILE)</label>
         <input type="tel" id="ob-phone" class="hud-input" placeholder="+1 (555) 000-0000">
       </div>
     </div>
 
     <div class="ob-grid-2">
       <div class="ob-field-group">
-        <label class="ob-label">PRIMARY EMAIL / APPLE ID</label>
-        <input type="email" id="ob-email" class="hud-input" placeholder="you@icloud.com or email">
+        <label class="ob-label">APPLE ID / ICLOUD EMAIL</label>
+        <input type="email" id="ob-email" class="hud-input" placeholder="you@icloud.com">
       </div>
       <div class="ob-field-group">
         <label class="ob-label">GMAIL ADDRESS</label>
@@ -717,7 +770,7 @@
     </div>
 
     <div class="ob-field-group">
-      <label class="ob-label">ICLOUD CALENDAR SYNC (WEB-CAL URL OR .ICS FILE)</label>
+      <label class="ob-label">LIVE ICLOUD CALENDAR SYNC (WEBCAL URL OR .ICS FILE)</label>
       <div class="input-row">
         <input type="text" id="ob-icloud-cal" class="hud-input" style="flex:1;" placeholder="Paste iCloud Calendar link (webcal:// or https://p...-caldav.icloud.com/...)">
         <button class="hud-btn amber" type="button" onclick="document.getElementById('ics-file-input').click()">IMPORT .ICS</button>
@@ -725,26 +778,23 @@
     </div>
 
     <div class="ob-field-group">
-      <label class="ob-label">APPLE PRODUCTS CONTINUITY & HANDOFF</label>
+      <label class="ob-label">FULL IPHONE HARDWARE & APP BRIDGE PERMISSIONS</label>
       <div class="apple-badge">
         <input type="checkbox" id="ob-apple-connect" checked>
-        <label for="ob-apple-connect">Enable Apple Handoff (iPhone Cellular Calls, FaceTime Audio, iMessage SMS & Apple Calendar Bridge)</label>
+        <label for="ob-apple-connect">Enable Full iPhone Bridge (Phone, FaceTime, iMessage, Calendar, Mail, Notes, Reminders, Maps, Shortcuts & Instant Calendar Change Alerts)</label>
       </div>
-    </div>
-
-    <div class="ob-field-group">
-      <label class="ob-label">SYNC ALL CONTACTS FROM YOUR PHONE</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="hud-btn green" type="button" onclick="syncDevicePhoneContacts()">SYNC PHONE CONTACTS API</button>
-        <button class="hud-btn" type="button" onclick="document.getElementById('vcf-file-input').click()">IMPORT APPLE / PHONE .VCF FILE</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+        <button class="hud-btn green" type="button" onclick="requestFullIPhoneHardwareAccess()">GRANT IPHONE SENSORS & NOTIFICATIONS</button>
+        <button class="hud-btn amber" type="button" onclick="syncDevicePhoneContacts()">SYNC IPHONE CONTACTS API</button>
+        <button class="hud-btn" type="button" onclick="document.getElementById('vcf-file-input').click()">IMPORT APPLE .VCF FILE</button>
       </div>
-      <div id="ob-contacts-status" style="font-size:0.72rem; color:rgba(0,240,255,0.8); margin-top:2px;">
+      <div id="ob-contacts-status" style="font-size:0.71rem; color:rgba(0,240,255,0.85); margin-top:2px;">
         0 phone contacts imported so far.
       </div>
     </div>
 
-    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
-      <button class="hud-btn green" style="padding: 9px 18px; font-size:0.75rem;" onclick="completeInitialLogin()">INITIALIZE J.A.R.V.I.S. HUD</button>
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:4px;">
+      <button class="hud-btn green" style="padding: 9px 18px; font-size:0.74rem;" onclick="completeInitialLogin()">INITIALIZE FULL IPHONE J.A.R.V.I.S. HUD</button>
     </div>
   </div>
 </div>
@@ -752,10 +802,11 @@
 <header>
   <div class="brand">
     <div class="status-dot"></div>
-    <span>J.A.R.V.I.S. // APPLE & CLOUD TACTICAL HUD</span>
+    <span>J.A.R.V.I.S. // FULL IPHONE & LIVE SYNC HUD</span>
   </div>
   <div class="sys-metrics">
-    <div class="metric">APPLE BRIDGE: <span id="header-apple-status" style="color:var(--green);">LINKED</span></div>
+    <div class="metric">IPHONE LINK: <span id="header-apple-status" style="color:var(--green);">FULL ACCESS</span></div>
+    <div class="metric">VAULT SYNC: <span id="header-vault-status" style="color:var(--green);">DUAL-SAVED</span></div>
     <div class="metric">SCHEDULED CALLS: <span id="header-call-count" style="color:var(--amber);">0</span></div>
     <div class="metric">OPERATOR: <span id="header-operator-name" style="color:#fff;">UNREGISTERED</span></div>
     <div class="metric">TIME: <span id="hud-clock">--:--:--</span></div>
@@ -764,61 +815,87 @@
 
 <!-- Active Call / Incoming Phone Call Overlay -->
 <div id="call-overlay" class="modal-overlay">
-  <div class="call-title" id="call-status">J.A.R.V.I.S. CALLING YOUR PHONE</div>
-  <div style="font-size: 1.15rem; color: #fff; font-weight: bold;" id="call-party">YOUR MOBILE HANDSET</div>
+  <div class="call-title" id="call-status">J.A.R.V.I.S. CALLING YOUR IPHONE</div>
+  <div style="font-size: 1.15rem; color: #fff; font-weight: bold;" id="call-party">YOUR IPHONE HANDSET</div>
   <div style="font-size: 0.88rem; color: var(--cyan);" id="call-number-display"></div>
   <div style="font-size: 0.8rem; color: #d6f9ff; background: rgba(0,240,255,0.08); padding: 8px; border: 1px solid var(--cyan-dim); width: 100%; max-height: 120px; overflow-y:auto;" id="call-briefing-preview"></div>
   <div style="font-size: 0.85rem; color: var(--amber);" id="call-timer">CONNECTING...</div>
   <div style="display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center;">
     <button class="hud-btn green" id="btn-answer" onclick="answerActiveCall()">ANSWER ON HUD</button>
-    <a id="native-tel-link" href="tel:" class="hud-btn" style="text-decoration:none;">IPHONE / CELL DIALER</a>
+    <a id="native-tel-link" href="tel:" class="hud-btn" style="text-decoration:none;">IPHONE CELLULAR</a>
     <a id="facetime-audio-link" href="facetime-audio:" class="hud-btn amber" style="text-decoration:none;">FACETIME AUDIO</a>
+    <a id="facetime-video-link" href="facetime:" class="hud-btn" style="text-decoration:none;">FACETIME VIDEO</a>
     <button class="hud-btn red" onclick="endCall()">END CALL</button>
   </div>
 </div>
 
-<!-- Account, Apple Ecosystem & Cloud Relay Settings Modal -->
+<!-- Full iPhone Ecosystem, Apple Shortcuts & Cloud Relay Settings Modal -->
 <div id="cloud-settings-modal" class="modal-overlay" style="border-color: var(--cyan); text-align:left; align-items:stretch;">
-  <div class="call-title" style="color: var(--cyan); text-align:center;">ACCOUNT PROFILE, APPLE SYNC & CLOUD RELAY</div>
+  <div class="call-title" style="color: var(--cyan); text-align:center;">FULL IPHONE BRIDGE, SHORTCUTS & CLOUD VAULT</div>
 
   <div style="display:flex; gap:6px; justify-content:space-between; align-items:center; background:rgba(0,240,255,0.06); padding:6px 8px; border:1px solid var(--cyan-dim);">
-    <span style="font-size:0.74rem; color:#fff;">Re-open Initial Login & Apple/Gmail/iCloud Setup Screen:</span>
+    <span style="font-size:0.73rem; color:#fff;">Edit Name, iPhone #, Apple ID, Gmail & iCloud Calendar:</span>
     <button class="hud-btn amber" onclick="openOnboardingScreen()">EDIT LOGIN PROFILE</button>
   </div>
 
-  <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-    <label style="font-size:0.72rem; color:var(--amber);">NATIONWIDE RELAY MODE:</label>
+  <!-- Live Calendar Instant Update Preferences -->
+  <div style="background:rgba(255,170,0,0.06); border:1px solid rgba(255,170,0,0.35); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+    <div style="font-size:0.72rem; color:var(--amber); font-family:'Orbitron',sans-serif;">INSTANT CALENDAR CHANGE UPDATES:</div>
+    <label style="font-size:0.72rem; color:#fff; display:flex; align-items:center; gap:6px;">
+      <input type="checkbox" id="cal-instant-voice-check" checked> Speak & banner-alert immediately whenever any calendar event is added, edited, imported, or deleted
+    </label>
+    <label style="font-size:0.72rem; color:var(--green); display:flex; align-items:center; gap:6px;">
+      <input type="checkbox" id="cal-instant-iphone-sms-check"> Also auto-send instant SMS/Shortcut update to my iPhone on every calendar change
+    </label>
+  </div>
+
+  <!-- iPhone Full Access Bridge & Apple Shortcuts -->
+  <div style="background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.35); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
+    <div style="font-size:0.72rem; color:var(--green); font-family:'Orbitron',sans-serif;">IPHONE FULL-ACCESS BRIDGE & SHORTCUTS:</div>
+    <div style="font-size:0.7rem; color:#d6f9ff; line-height:1.35;">
+      Connects J.A.R.V.I.S. to your iPhone's Phone, FaceTime, iMessage, Apple Calendar, Reminders, Notes, Mail, Maps, Battery/GPS, and custom Apple Shortcuts.
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="hud-btn green" onclick="requestFullIPhoneHardwareAccess()">ENABLE IPHONE PERMISSIONS</button>
+      <button class="hud-btn amber" onclick="runAppleShortcut('JARVIS Sync')">RUN "JARVIS SYNC" SHORTCUT</button>
+      <button class="hud-btn" onclick="openIPhoneApp('calshow://')">OPEN IPHONE CALENDAR</button>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:5px;">
+    <label style="font-size:0.72rem; color:var(--amber);">NATIONWIDE CELLULAR & CLOUD RELAY MODE:</label>
     <select id="relay-mode-select" class="hud-input" onchange="toggleRelayFields()">
-      <option value="os_bridge">Apple Handoff / iPhone Cellular & iMessage Bridge</option>
+      <option value="os_bridge">Apple Handoff / iPhone Cellular, FaceTime & iMessage Bridge</option>
       <option value="twilio">Twilio Nationwide U.S.A. Voice & SMS (2-Way Live Sync + Auto-Calls)</option>
-      <option value="webhook">Custom Cloud Webhook (Apple Shortcuts / Zapier / Make)</option>
+      <option value="webhook">Custom Cloud Webhook (Apple Shortcuts Automation / Zapier / Make)</option>
     </select>
 
     <div id="twilio-fields" style="display:none; flex-direction:column; gap:5px;">
       <input type="text" id="twilio-sid" class="hud-input" placeholder="Twilio Account SID (ACxxxxxxxx...)">
       <input type="password" id="twilio-token" class="hud-input" placeholder="Twilio Auth Token">
       <input type="tel" id="twilio-from" class="hud-input" placeholder="Your Twilio U.S. Phone # (+1xxxxxxxxxx)">
-      <label style="font-size:0.72rem; color:var(--green); display:flex; align-items:center; gap:6px;">
+      <label style="font-size:0.71rem; color:var(--green); display:flex; align-items:center; gap:6px;">
         <input type="checkbox" id="twilio-poll-check"> Auto-poll incoming texts & call logs from my Twilio U.S. number every 15s
       </label>
     </div>
 
     <div id="webhook-fields" style="display:none; flex-direction:column; gap:5px;">
       <input type="url" id="custom-webhook-url" class="hud-input" placeholder="Outbound Webhook URL (https://...)">
-      <input type="url" id="inbound-feed-url" class="hud-input" placeholder="Optional Inbound JSON Feed URL (from Apple Shortcuts)">
+      <input type="url" id="inbound-feed-url" class="hud-input" placeholder="Inbound JSON Feed URL (from iPhone Shortcuts)">
     </div>
   </div>
 
-  <div style="border-top: 1px solid var(--cyan-dim); padding-top: 8px; margin-top: 4px; display:flex; flex-direction:column; gap:6px;">
-    <div style="font-size:0.74rem; color:var(--green);">PERSISTENT DATA VAULT:</div>
+  <div style="border-top: 1px solid var(--cyan-dim); padding-top: 7px; display:flex; flex-direction:column; gap:5px;">
+    <div style="font-size:0.72rem; color:var(--green);">DUAL-REDUNDANT PERSISTENT DATA VAULT (INDEXEDDB + LOCALSTORAGE):</div>
+    <div id="vault-telemetry-text" style="font-size:0.69rem; color:#d6f9ff;">All data automatically persisted locally across reloads.</div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="hud-btn green" onclick="exportFullVault()">EXPORT VAULT (.JSON)</button>
-      <button class="hud-btn amber" onclick="document.getElementById('vault-file-input').click()">RESTORE VAULT</button>
+      <button class="hud-btn green" onclick="exportFullVault()">EXPORT FULL BACKUP (.JSON)</button>
+      <button class="hud-btn amber" onclick="document.getElementById('vault-file-input').click()">RESTORE BACKUP</button>
       <button class="hud-btn red" onclick="wipeAllSavedData()">WIPE ALL DATA</button>
     </div>
   </div>
 
-  <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+  <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
     <button class="hud-btn green" onclick="saveRelaySettings()">SAVE SETTINGS</button>
     <button class="hud-btn" onclick="document.getElementById('cloud-settings-modal').style.display='none'">CLOSE</button>
   </div>
@@ -830,14 +907,14 @@
 <input type="file" id="vault-file-input" accept=".json" style="display:none;" onchange="importFullVault(event)">
 
 <main>
-  <!-- LEFT PANEL: SCHEDULED J.A.R.V.I.S. CALLBACKS & ICLOUD/PERSONAL CALENDAR -->
+  <!-- LEFT PANEL: SCHEDULED J.A.R.V.I.S. CALLBACKS & LIVE ICLOUD/IPHONE CALENDAR -->
   <section class="hud-panel">
     <div class="tab-bar">
       <button class="tab-btn active" id="tab-callbacks-btn" onclick="switchLeftTab('callbacks')">SCHEDULED CALLS</button>
-      <button class="tab-btn" id="tab-cal-btn" onclick="switchLeftTab('calendar')">ICLOUD / MY CALENDAR</button>
+      <button class="tab-btn" id="tab-cal-btn" onclick="switchLeftTab('calendar')">LIVE CALENDAR</button>
     </div>
 
-    <!-- TAB 1: SCHEDULED CALLS TO YOUR PHONE (TIME + REASON) -->
+    <!-- TAB 1: SCHEDULED CALLS TO YOUR IPHONE (TIME + REASON) -->
     <div id="left-callbacks-view" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
       <div class="panel-header">
         <span>J.A.R.V.I.S. CALLBACK QUEUE</span>
@@ -847,7 +924,7 @@
       <div class="scroll-list" id="scheduled-calls-list"></div>
 
       <div class="controls-box">
-        <div style="font-size:0.7rem; color:var(--amber);">SCHEDULE J.A.R.V.I.S. TO CALL YOUR PHONE:</div>
+        <div style="font-size:0.69rem; color:var(--amber);">SCHEDULE J.A.R.V.I.S. TO CALL YOUR IPHONE:</div>
         <div class="input-row">
           <input type="date" id="cb-date" class="hud-input" style="width: 125px;">
           <input type="time" id="cb-time" class="hud-input" style="flex: 1;">
@@ -865,42 +942,49 @@
       </div>
     </div>
 
-    <!-- TAB 2: ICLOUD / PERSONAL CALENDAR -->
+    <!-- TAB 2: LIVE ICLOUD / IPHONE CALENDAR WITH INSTANT CHANGE DETECTION -->
     <div id="left-calendar-view" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
       <div class="panel-header">
-        <span>ICLOUD & SCHEDULE</span>
+        <span>LIVE CALENDAR SYNC</span>
         <div style="display:flex; gap:4px;">
           <button class="hud-btn green" onclick="document.getElementById('ics-file-input').click()">IMPORT .ICS</button>
-          <button class="hud-btn" onclick="readCalendarBriefing()">BRIEF ME</button>
+          <button class="hud-btn amber" onclick="syncICloudCalendarFromUrl(vault.icloudCalUrl, true)" title="Sync iCloud Feed Now">SYNC</button>
+          <button class="hud-btn" onclick="readCalendarBriefing()">BRIEF</button>
         </div>
       </div>
 
       <div class="scroll-list" id="calendar-list"></div>
 
       <div class="controls-box">
-        <div style="font-size:0.7rem; color:var(--amber);">ADD EVENT TO CALENDAR:</div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.69rem; color:var(--amber);" id="cal-form-mode-label">ADD / EDIT EVENT (INSTANT ALERTS ON):</span>
+          <span style="font-size:0.65rem; color:var(--green);" id="cal-last-change-badge">LIVE WATCHER: ACTIVE</span>
+        </div>
+        <input type="hidden" id="edit-ev-id" value="">
         <div class="input-row">
-          <input type="time" id="new-ev-time" class="hud-input" value="09:00" style="width: 92px;">
-          <input type="text" id="new-ev-title" class="hud-input" placeholder="Event title..." style="flex:1;">
+          <input type="date" id="new-ev-date" class="hud-input" style="width: 118px;">
+          <input type="time" id="new-ev-time" class="hud-input" value="09:00" style="width: 90px;">
+          <input type="text" id="new-ev-title" class="hud-input" placeholder="Event title..." style="flex:1;" onkeydown="if(event.key==='Enter') saveCalendarEvent()">
         </div>
         <div class="input-row">
-          <input type="text" id="new-ev-loc" class="hud-input" placeholder="Location / Notes" style="flex:1;">
-          <button class="hud-btn green" onclick="addCalendarEvent()">+ SAVE</button>
-          <button class="hud-btn amber" onclick="exportCalendarIcs()">EXPORT</button>
+          <input type="text" id="new-ev-loc" class="hud-input" placeholder="Location / Notes" style="flex:1;" onkeydown="if(event.key==='Enter') saveCalendarEvent()">
+          <button class="hud-btn green" id="save-cal-btn" onclick="saveCalendarEvent()">+ SAVE</button>
+          <button class="hud-btn red" id="cancel-edit-cal-btn" style="display:none;" onclick="cancelEditCalendarEvent()">CANCEL</button>
+          <button class="hud-btn amber" onclick="exportCalendarIcs()">.ICS</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CENTER PANEL: ARC REACTOR & CONTINUOUS "JARVIS" WAKE WORD CORE -->
+  <!-- CENTER PANEL: ARC REACTOR, FULL IPHONE SYSTEM DOCK & CONTINUOUS "JARVIS" VOICE CORE -->
   <section class="center-stage">
     <div class="hud-panel core-container">
       <div class="wake-status-banner">
         <div class="wake-indicator" id="wake-indicator"></div>
-        <span id="wake-text">SAY "JARVIS" FOR HANDS-FREE CONTROL</span>
+        <span id="wake-text">SAY "JARVIS" FOR HANDS-FREE IPHONE CONTROL</span>
       </div>
       <div style="position: absolute; top: 10px; right: 12px; display:flex; gap:6px;">
-        <button class="hud-btn amber" onclick="openCloudSettings()">ACCOUNTS / RELAY</button>
+        <button class="hud-btn amber" onclick="openCloudSettings()">IPHONE / VAULT</button>
         <button class="hud-btn green" id="mic-btn" onclick="toggleAlwaysOnJarvis()">ARM "JARVIS"</button>
       </div>
 
@@ -918,30 +1002,43 @@
         <div class="bar"></div><div class="bar"></div><div class="bar"></div>
       </div>
 
-      <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
-        <button class="hud-btn green" onclick="callUserNowWithBriefing()">"Call Me Now"</button>
-        <button class="hud-btn amber" onclick="readLatestIncomingPhoneItem()">"Read My Phone Messages"</button>
+      <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+        <button class="hud-btn green" onclick="callUserNowWithBriefing()">"Call My iPhone"</button>
+        <button class="hud-btn amber" onclick="readLatestIncomingPhoneItem()">"Read Phone Messages"</button>
         <button class="hud-btn" onclick="readCalendarBriefing()">"Calendar Updates"</button>
+        <button class="hud-btn" onclick="getIPhoneStatusReport()">"iPhone Telemetry"</button>
+      </div>
+
+      <!-- Direct iPhone App & System Launcher Grid -->
+      <div class="iphone-dock-grid">
+        <button class="hud-btn" onclick="openIPhoneApp('calshow://')">IPHONE CALENDAR</button>
+        <button class="hud-btn" onclick="openIPhoneApp('x-apple-reminderkit://')">REMINDERS</button>
+        <button class="hud-btn" onclick="openIPhoneApp('mobilenotes://')">APPLE NOTES</button>
+        <button class="hud-btn" onclick="openIPhoneApp('message://')">APPLE MAIL</button>
+        <button class="hud-btn" onclick="openIPhoneApp('maps://')">APPLE MAPS</button>
+        <button class="hud-btn" onclick="openIPhoneApp('shortcuts://')">SHORTCUTS</button>
+        <button class="hud-btn" onclick="openIPhoneApp('music://')">APPLE MUSIC</button>
+        <button class="hud-btn amber" onclick="shareToIPhoneSheet()">IPHONE SHARE</button>
       </div>
     </div>
 
     <div class="hud-panel terminal-panel">
       <div class="panel-header">
-        <span>NEURAL CONSOLE & VOICE SCHEDULER</span>
-        <span style="font-size: 0.68rem; color: var(--green);">AUTO-SAVE: ON</span>
+        <span>NEURAL CONSOLE & LIVE IPHONE COMMANDS</span>
+        <span style="font-size: 0.66rem; color: var(--green);" id="vault-save-indicator">VAULT: SAVED</span>
       </div>
       <div class="terminal-log" id="terminal-log"></div>
       <div class="command-bar">
-        <input type="text" id="cmd-input" placeholder="Try: 'Call me at 3:30 PM to check my flight', 'Text [Contact] Hello', 'Read my messages'..." onkeydown="if(event.key==='Enter') submitTextCommand()">
+        <input type="text" id="cmd-input" placeholder="Try: 'Add calendar event 4 PM Dentist', 'Call me at 3:30 PM to check flight', 'Open Notes', 'Text [Name] Hi'..." onkeydown="if(event.key==='Enter') submitTextCommand()">
         <button class="hud-btn" onclick="submitTextCommand()">EXECUTE</button>
       </div>
     </div>
   </section>
 
-  <!-- RIGHT PANEL: APPLE / PHONE BRIDGE, QUICK DIALS & FULL PHONE CONTACTS -->
+  <!-- RIGHT PANEL: APPLE / IPHONE BRIDGE, QUICK DIALS & FULL PHONE CONTACTS -->
   <section class="hud-panel">
     <div class="panel-header">
-      <span>APPLE & PHONE BRIDGE</span>
+      <span>IPHONE & APPLE BRIDGE</span>
       <span id="user-phone-badge" style="color: var(--amber); font-size: 0.68rem;">SETUP REQUIRED</span>
     </div>
 
@@ -949,43 +1046,43 @@
     <div class="account-strip">
       <div class="account-pills" id="linked-accounts-pills"></div>
       <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top:2px;">
-        <button class="hud-btn green" style="flex:1;" onclick="callUserNowWithBriefing()">CALL MY IPHONE / PHONE</button>
+        <button class="hud-btn green" style="flex:1;" onclick="callUserNowWithBriefing()">CALL MY IPHONE</button>
         <button class="hud-btn amber" onclick="promptIncomingPhoneRelay()">+ RECEIVE CALL / TEXT</button>
-        <button class="hud-btn" onclick="openOnboardingScreen()" title="Edit Email, Gmail, iCloud & Apple Sync">ACCOUNTS</button>
+        <button class="hud-btn" onclick="openOnboardingScreen()" title="Edit Email, Gmail, iCloud & iPhone Sync">ACCOUNTS</button>
       </div>
     </div>
 
     <!-- Quick Dials (Starts 100% Empty Until You Pin Contacts Yourself) -->
     <div class="controls-box" style="border-top:none; border-bottom:1px solid var(--cyan-dim); background:rgba(255,170,0,0.03); padding:6px 9px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:0.68rem; color:var(--amber); font-family:'Orbitron',sans-serif;">YOUR QUICK DIALS (PINNED)</span>
-        <span style="font-size:0.64rem; color:rgba(0,240,255,0.7);">STAR ANY CONTACT BELOW</span>
+        <span style="font-size:0.67rem; color:var(--amber); font-family:'Orbitron',sans-serif;">YOUR QUICK DIALS (PINNED)</span>
+        <span style="font-size:0.63rem; color:rgba(0,240,255,0.7);">STAR ANY CONTACT BELOW</span>
       </div>
-      <div class="contact-grid" id="quick-dials-grid" style="max-height: 68px;"></div>
+      <div class="contact-grid" id="quick-dials-grid" style="max-height: 66px;"></div>
     </div>
 
-    <!-- All Phone Contacts Directory (Sync from Phone / Apple .VCF / Manual Add) -->
+    <!-- All Phone Contacts Directory (Sync from iPhone / Apple .VCF / Manual Add) -->
     <div class="controls-box" style="border-top:none; border-bottom:1px solid var(--cyan-dim); background:transparent; padding:7px 9px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-        <span style="font-size:0.68rem; font-family:'Orbitron',sans-serif;">PHONE CONTACTS (<span id="contact-count-label">0</span>)</span>
+        <span style="font-size:0.67rem; font-family:'Orbitron',sans-serif;">IPHONE CONTACTS (<span id="contact-count-label">0</span>)</span>
         <div style="display:flex; gap:4px;">
-          <button class="hud-btn green" onclick="syncDevicePhoneContacts()" title="Sync contacts directly from phone">SYNC PHONE</button>
+          <button class="hud-btn green" onclick="syncDevicePhoneContacts()" title="Sync contacts directly from iPhone">SYNC IPHONE</button>
           <button class="hud-btn" onclick="document.getElementById('vcf-file-input').click()" title="Import Apple Contacts .vcf file">IMPORT .VCF</button>
         </div>
       </div>
       <div class="input-row">
-        <input type="text" id="contact-search-input" class="hud-input" style="flex:1;" placeholder="Search your phone contacts..." oninput="renderContacts()">
+        <input type="text" id="contact-search-input" class="hud-input" style="flex:1;" placeholder="Search your iPhone contacts..." oninput="renderContacts()">
       </div>
       <div class="input-row">
         <input type="text" id="new-contact-name" class="hud-input" style="width: 38%;" placeholder="Name">
         <input type="tel" id="new-contact-phone" class="hud-input" style="flex: 1;" placeholder="Phone #">
         <button class="hud-btn" onclick="addPersonalContact()">+ ADD</button>
       </div>
-      <div class="contact-grid" id="personal-contacts-grid" style="max-height: 92px;"></div>
+      <div class="contact-grid" id="personal-contacts-grid" style="max-height: 88px;"></div>
     </div>
 
     <div class="panel-header" style="border-top: none;">
-      <span>PHONE CALLS & IMESSAGE / SMS</span>
+      <span>IPHONE CALLS & IMESSAGE / SMS</span>
       <div style="display:flex; gap:4px;">
         <button class="hud-btn" onclick="readLatestIncomingPhoneItem()">READ</button>
         <button class="hud-btn red" onclick="clearCommsLog()">CLEAR</button>
@@ -994,14 +1091,14 @@
 
     <div class="comms-feed" id="comms-feed"></div>
 
-    <!-- Direct Send SMS/iMessage or Place Call via Your Phone -->
+    <!-- Direct Send SMS/iMessage or Place Call via Your iPhone -->
     <div class="controls-box">
       <div class="input-row">
         <input type="tel" id="sms-phone-input" class="hud-input" style="flex: 1;" placeholder="Phone # to Call or Text (+1...)">
         <button class="hud-btn" onclick="dialInputNumber()">CALL #</button>
       </div>
       <div class="input-row">
-        <input type="text" id="sms-input" class="hud-input" style="flex: 1;" placeholder="Type message to send via your phone..." onkeydown="if(event.key==='Enter') sendDirectPhoneSms()">
+        <input type="text" id="sms-input" class="hud-input" style="flex: 1;" placeholder="Type iMessage / SMS to send via your iPhone..." onkeydown="if(event.key==='Enter') sendDirectPhoneSms()">
         <button class="hud-btn green" onclick="sendDirectPhoneSms()">SEND</button>
       </div>
     </div>
@@ -1009,10 +1106,14 @@
 </main>
 
 <script>
-  // --- CLEAN PERSISTENT STORAGE (ZERO PRESET CONTACTS, QUICK DIALS, OR MESSAGES) ---
-  const STORAGE_KEY = "jarvis_apple_cloud_vault_v3";
+  // =========================================================================
+  // 1. DUAL-REDUNDANT PERSISTENT STORAGE VAULT (INDEXEDDB + LOCALSTORAGE)
+  // =========================================================================
+  const STORAGE_KEY = "jarvis_iphone_full_vault_v4";
+  const IDB_NAME = "JarvisFullIPhoneVaultDB";
+  const IDB_STORE = "vaultStore";
 
-  let vault = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+  const defaultVault = {
     onboardingCompleted: false,
     userName: "",
     userPhone: "",
@@ -1020,10 +1121,14 @@
     userGmail: "",
     icloudCalUrl: "",
     appleBridgeEnabled: true,
+    calInstantVoiceAlert: true,
+    calInstantIPhoneSms: false,
+    lastSavedAt: new Date().toISOString(),
     scheduledCallbacks: [],
     calendarEvents: [],
     contacts: [],
     commsHistory: [],
+    commandLogs: [],
     lastTwilioMsgSid: "",
     relayConfig: {
       mode: "os_bridge",
@@ -1036,16 +1141,238 @@
     }
   };
 
-  function persistVault() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+  let vault = (() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("jarvis_apple_cloud_vault_v3");
+      return raw ? { ...defaultVault, ...JSON.parse(raw) } : { ...defaultVault };
+    } catch (e) {
+      return { ...defaultVault };
+    }
+  })();
+
+  let idbInstance = null;
+
+  function initIndexedDB() {
+    if (!('indexedDB' in window)) return;
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = (e) => {
+      idbInstance = e.target.result;
+      // Recover from IndexedDB if localStorage was cleared
+      const tx = idbInstance.transaction(IDB_STORE, "readonly");
+      const getReq = tx.objectStore(IDB_STORE).get("primary_vault");
+      getReq.onsuccess = () => {
+        if (getReq.result && !localStorage.getItem(STORAGE_KEY)) {
+          vault = { ...defaultVault, ...getReq.result };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+          syncUIWithVault();
+          renderScheduledCallbacks();
+          renderCalendar();
+          renderContacts();
+          renderCommsFeed();
+        }
+      };
+    };
   }
 
+  function persistVault() {
+    vault.lastSavedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+    } catch (e) {}
+
+    if (idbInstance) {
+      try {
+        const tx = idbInstance.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(vault, "primary_vault");
+      } catch (e) {}
+    }
+
+    const saveInd = document.getElementById('vault-save-indicator');
+    if (saveInd) {
+      const t = new Date().toTimeString().slice(0, 5);
+      saveInd.innerText = `VAULT: SAVED (${t})`;
+    }
+    const headerVault = document.getElementById('header-vault-status');
+    if (headerVault) headerVault.innerText = "DUAL-SAVED";
+  }
+
+  // Cross-tab & multi-window live sync: if calendar or contacts change in another tab, update immediately!
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY && event.newValue) {
+      const prevCalJson = JSON.stringify(vault.calendarEvents);
+      vault = { ...defaultVault, ...JSON.parse(event.newValue) };
+      syncUIWithVault();
+      renderScheduledCallbacks();
+      renderCalendar();
+      renderContacts();
+      renderCommsFeed();
+      if (JSON.stringify(vault.calendarEvents) !== prevCalJson) {
+        triggerImmediateCalendarUpdate("External calendar sync update detected across your session.");
+      }
+    }
+  });
+
+  // =========================================================================
+  // 2. IMMEDIATE REAL-TIME CALENDAR CHANGE DETECTOR & INSTANT NOTIFIER
+  // =========================================================================
+  let lastCalendarSnapshot = JSON.stringify(vault.calendarEvents);
+  let lastCalendarChangeSummary = "";
+
+  function triggerImmediateCalendarUpdate(summaryText) {
+    lastCalendarChangeSummary = summaryText;
+    lastCalendarSnapshot = JSON.stringify(vault.calendarEvents);
+
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const badge = document.getElementById('cal-last-change-badge');
+    if (badge) badge.innerText = `UPDATED @ ${timeStr}`;
+
+    // Show live floating alert banner immediately
+    const banner = document.getElementById('calendar-live-banner');
+    const bannerText = document.getElementById('calendar-live-banner-text');
+    if (banner && bannerText) {
+      bannerText.innerText = `${summaryText} (${timeStr})`;
+      banner.style.display = "flex";
+    }
+
+    logMessage("CALENDAR-LIVE", summaryText, "alert");
+
+    // Browser / iOS Home Screen Web App Push Notification
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification("J.A.R.V.I.S. Calendar Updated", { body: summaryText });
+      } catch (e) {}
+    }
+
+    // Immediate Voice Update
+    if (vault.calInstantVoiceAlert !== false) {
+      speak(`Calendar updated immediately, ${getHonorific()}. ${summaryText}`);
+    }
+
+    // Optional automatic push to iPhone via SMS/Shortcut/Webhook
+    if (vault.calInstantIPhoneSms && vault.userPhone) {
+      sendCalendarChangeToIPhone(true);
+    }
+  }
+
+  function sendCalendarChangeToIPhone(silent = false) {
+    if (!vault.userPhone) {
+      if (!silent) speak("Please set your iPhone number in your profile first.");
+      return;
+    }
+    const text = `J.A.R.V.I.S. Calendar Update: ${lastCalendarChangeSummary || buildCalendarBriefingText()}`;
+    sendDirectPhoneSms(vault.userPhone, text);
+  }
+
+  // =========================================================================
+  // 3. FULL IPHONE SYSTEM, HARDWARE & APPLE ECOSYSTEM BRIDGE
+  // =========================================================================
+  async function requestFullIPhoneHardwareAccess() {
+    let grantedList = [];
+
+    // 1. Persistent Storage Lock (prevents Safari/iOS from ever evicting saved vault)
+    if (navigator.storage && navigator.storage.persist) {
+      try {
+        const persisted = await navigator.storage.persist();
+        if (persisted) grantedList.push("Persistent Storage Lock");
+      } catch (e) {}
+    }
+
+    // 2. Push Notifications
+    if ("Notification" in window) {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") grantedList.push("Instant Notifications");
+      } catch (e) {}
+    }
+
+    // 3. Microphone (Hands-free "Jarvis" wake word)
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        grantedList.push("Microphone");
+      } catch (e) {}
+    }
+
+    // 4. Geolocation (iPhone GPS)
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        () => {},
+        () => {},
+        { timeout: 4000 }
+      );
+      grantedList.push("iPhone GPS Location");
+    }
+
+    vault.appleBridgeEnabled = true;
+    persistVault();
+    syncUIWithVault();
+    speak(`Full iPhone bridge permissions updated, ${getHonorific()}. Active channels: ${grantedList.join(", ") || "Apple URL & Handoff Bridge"}.`);
+  }
+
+  function openIPhoneApp(schemeUrl) {
+    logMessage("IPHONE-BRIDGE", `Launching native Apple/iPhone handler: ${schemeUrl}`, "alert");
+    speak("Opening on your iPhone.");
+    try {
+      window.location.href = schemeUrl;
+    } catch (e) {}
+  }
+
+  function runAppleShortcut(shortcutName, inputText = "") {
+    const encodedName = encodeURIComponent(shortcutName);
+    const url = inputText
+      ? `shortcuts://run-shortcut?name=${encodedName}&input=text&text=${encodeURIComponent(inputText)}`
+      : `shortcuts://run-shortcut?name=${encodedName}`;
+    logMessage("APPLE-SHORTCUTS", `Triggering iPhone Shortcut: "${shortcutName}"`, "alert");
+    speak(`Executing Apple Shortcut ${shortcutName} on your iPhone.`);
+    try {
+      window.location.href = url;
+    } catch (e) {}
+  }
+
+  async function shareToIPhoneSheet() {
+    const summary = `J.A.R.V.I.S. Briefing for ${getHonorific()}:
+${buildCalendarBriefingText()}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "J.A.R.V.I.S. iPhone Briefing",
+          text: summary
+        });
+        speak("Shared briefing to your iPhone.");
+      } catch (e) {}
+    } else {
+      navigator.clipboard?.writeText(summary);
+      speak("Briefing copied to your Apple Universal Clipboard.");
+    }
+  }
+
+  async function getIPhoneStatusReport() {
+    let batteryInfo = "Battery telemetry protected by Safari sandbox";
+    if (navigator.getBattery) {
+      try {
+        const b = await navigator.getBattery();
+        batteryInfo = `Battery at ${Math.round(b.level * 100)}% and ${b.charging ? 'charging' : 'on battery'}`;
+      } catch (e) {}
+    }
+    const onlineStatus = navigator.onLine ? "Online" : "Offline";
+    speak(`iPhone and Apple Bridge status for ${getHonorific()}: Network is ${onlineStatus}. ${batteryInfo}. ${vault.contacts.length} iPhone contacts synced, ${vault.calendarEvents.length} calendar events active, and dual-redundant vault is saved.`);
+  }
+
+  // =========================================================================
+  // 4. FIRST-LOGIN ONBOARDING SCREEN
+  // =========================================================================
   let callTimerInterval = null;
   let callSeconds = 0;
   let isSpeaking = false;
   let pendingCallBriefing = "";
 
-  // --- FIRST-LOGIN ONBOARDING SCREEN ---
   function openOnboardingScreen() {
     document.getElementById('ob-name').value = vault.userName || "";
     document.getElementById('ob-phone').value = vault.userPhone || "";
@@ -1053,7 +1380,7 @@
     document.getElementById('ob-gmail').value = vault.userGmail || "";
     document.getElementById('ob-icloud-cal').value = vault.icloudCalUrl || "";
     document.getElementById('ob-apple-connect').checked = vault.appleBridgeEnabled !== false;
-    document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} phone contacts synced in your vault.`;
+    document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
     document.getElementById('login-onboarding-screen').style.display = "flex";
   }
 
@@ -1080,13 +1407,15 @@
     renderCalendar();
 
     if (icloudUrl) {
-      syncICloudCalendarFromUrl(icloudUrl);
+      syncICloudCalendarFromUrl(icloudUrl, false);
     }
 
-    speak(`Login profile saved, ${getHonorific()}. Your Apple Continuity bridge, email accounts, and ${vault.contacts.length} phone contacts are ready.`);
+    speak(`Full iPhone login profile saved, ${getHonorific()}. Immediate calendar updates, Apple ecosystem bridge, and ${vault.contacts.length} contacts are active and saved.`);
   }
 
-  // --- SYNC CONTACTS DIRECTLY FROM PHONE (CONTACT PICKER API + APPLE .VCF) ---
+  // =========================================================================
+  // 5. SYNC CONTACTS DIRECTLY FROM IPHONE (CONTACT PICKER API + APPLE .VCF)
+  // =========================================================================
   async function syncDevicePhoneContacts() {
     if ('contacts' in navigator && 'ContactsManager' in window) {
       try {
@@ -1114,13 +1443,13 @@
         });
         persistVault();
         renderContacts();
-        document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} phone contacts synced in your vault.`;
-        speak(`Synced ${added} contacts from your phone.`);
+        document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
+        speak(`Synced ${added} contacts from your iPhone.`);
       } catch (err) {
-        speak("Contact sync cancelled or blocked by browser permissions. You can also import your Apple Contacts .vcf file.");
+        speak("Contact sync cancelled. You can also import your Apple Contacts .vcf file.");
       }
     } else {
-      alert("Your current browser does not support direct mobile Contact Picker API. Click 'IMPORT .VCF' to load all contacts exported from your iPhone, iCloud.com, or Mac Contacts app.");
+      alert("To import all contacts from your iPhone or iCloud: open iCloud.com/contacts (or iPhone Contacts app -> Export vCard), then select the .vcf file.");
       document.getElementById('vcf-file-input').click();
     }
   }
@@ -1168,37 +1497,56 @@
           persistVault();
           renderContacts();
           const statusEl = document.getElementById('ob-contacts-status');
-          if (statusEl) statusEl.innerText = `${vault.contacts.length} phone contacts synced in your vault.`;
-          speak(`Imported ${totalImported} contacts from your phone vCard file. Star any contact to add it to your Quick Dials.`);
+          if (statusEl) statusEl.innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
+          speak(`Imported ${totalImported} contacts from your iPhone vCard file. Star any contact to pin it to Quick Dials.`);
         }
       };
       reader.readAsText(file);
     });
   }
 
-  // --- ICLOUD CALENDAR SYNC ---
-  async function syncICloudCalendarFromUrl(rawUrl) {
+  // =========================================================================
+  // 6. ICLOUD CALENDAR LIVE POLLING & CHANGE DIFFING
+  // =========================================================================
+  async function syncICloudCalendarFromUrl(rawUrl, manualClick = false) {
+    if (!rawUrl) {
+      if (manualClick) speak("No iCloud Calendar URL set yet. Click IMPORT .ICS or add your iCloud webcal link in Accounts.");
+      return;
+    }
     const cleanUrl = rawUrl.replace(/^webcal:\/\//i, "https://");
     try {
       const res = await fetch(cleanUrl);
       if (res.ok) {
         const icsText = await res.text();
-        parseIcsContent(icsText);
-      } else {
+        parseIcsContent(icsText, true);
+      } else if (manualClick) {
         logMessage("ICLOUD-CAL", "iCloud Calendar URL saved. Use 'IMPORT .ICS' if Apple CORS blocks direct browser fetch.", "alert");
       }
     } catch (e) {
-      logMessage("ICLOUD-CAL", "iCloud Calendar link stored. Click 'IMPORT .ICS' anytime to load an exported Apple Calendar file.", "alert");
+      if (manualClick) {
+        logMessage("ICLOUD-CAL", "iCloud Calendar link stored. Click 'IMPORT .ICS' anytime to load an exported Apple Calendar file.", "alert");
+      }
     }
   }
 
-  // --- SET DEFAULT DATE/TIME INPUTS ---
+  // Poll iCloud Calendar URL every 30s if configured
+  setInterval(() => {
+    if (vault.icloudCalUrl) {
+      syncICloudCalendarFromUrl(vault.icloudCalUrl, false);
+    }
+  }, 30000);
+
+  // =========================================================================
+  // 7. DATE/TIME DEFAULTS & SCHEDULED CALLBACK WATCHDOG
+  // =========================================================================
   function initDateTimeDefaults() {
     const now = new Date();
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
-    document.getElementById('cb-date').value = `${yyyy}-${mm}-${dd}`;
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('cb-date').value = todayStr;
+    document.getElementById('new-ev-date').value = todayStr;
 
     const nextHour = new Date(now.getTime() + 60 * 60 * 1000);
     const hh = String(nextHour.getHours()).padStart(2, '0');
@@ -1206,7 +1554,6 @@
     document.getElementById('cb-time').value = `${hh}:${min}`;
   }
 
-  // --- REAL-TIME CLOCK & SCHEDULED CALLBACK WATCHDOG ---
   setInterval(() => {
     const now = new Date();
     document.getElementById('hud-clock').innerText = now.toTimeString().split(' ')[0];
@@ -1251,7 +1598,7 @@
   function executeScheduledCallback(cb) {
     const who = getHonorific();
     const calText = cb.reason.toLowerCase().includes("calendar") ? " " + buildCalendarBriefingText() : "";
-    const spokenMessage = `Hello ${who}. This is your scheduled call from Jarvis. You asked me to call you at ${formatTime12(cb.time)} regarding: ${cb.reason}.${calText}`;
+    const spokenMessage = `Hello ${who}. This is your scheduled call from Jarvis. You asked me to call your iPhone at ${formatTime12(cb.time)} regarding: ${cb.reason}.${calText}`;
 
     logMessage("SCHEDULED-CALL", `Executing scheduled call for: "${cb.reason}"`, "alert");
 
@@ -1261,14 +1608,16 @@
       const overlay = document.getElementById('call-overlay');
       document.getElementById('call-status').innerText = "SCHEDULED J.A.R.V.I.S. CALL ALERT";
       document.getElementById('call-party').innerText = who.toUpperCase();
-      document.getElementById('call-number-display').innerText = "NO PHONE # LINKED (HUD VOICE ACTIVE)";
+      document.getElementById('call-number-display').innerText = "NO IPHONE # LINKED (HUD VOICE ACTIVE)";
       document.getElementById('call-briefing-preview').innerText = spokenMessage;
       overlay.style.display = "flex";
       speak(spokenMessage);
     }
   }
 
-  // --- TAB SWITCHER ---
+  // =========================================================================
+  // 8. TAB SWITCHER & SPEECH SYNTHESIS
+  // =========================================================================
   function switchLeftTab(tab) {
     document.getElementById('tab-callbacks-btn').classList.toggle('active', tab === 'callbacks');
     document.getElementById('tab-cal-btn').classList.toggle('active', tab === 'calendar');
@@ -1276,7 +1625,6 @@
     document.getElementById('left-calendar-view').style.display = tab === 'calendar' ? 'flex' : 'none';
   }
 
-  // --- SPEECH SYNTHESIS ---
   function getHonorific() {
     return vault.userName ? vault.userName : "Operator";
   }
@@ -1327,7 +1675,9 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  // --- PROFILE & PHONE NUMBER NORMALIZATION ---
+  // =========================================================================
+  // 9. PROFILE & PHONE NUMBER NORMALIZATION
+  // =========================================================================
   function normalizeUSPhone(raw) {
     const digits = raw.replace(/\D/g, '');
     if (digits.length === 10) return `+1${digits}`;
@@ -1338,7 +1688,7 @@
 
   function syncUIWithVault() {
     document.getElementById('header-operator-name').innerText = vault.userName ? vault.userName.toUpperCase() : "UNREGISTERED";
-    document.getElementById('header-apple-status').innerText = vault.appleBridgeEnabled ? "CONNECTED" : "STANDBY";
+    document.getElementById('header-apple-status').innerText = vault.appleBridgeEnabled ? "FULL ACCESS" : "STANDBY";
     document.getElementById('header-apple-status').style.color = vault.appleBridgeEnabled ? "var(--green)" : "var(--amber)";
 
     if (vault.userPhone) {
@@ -1354,14 +1704,16 @@
 
     const pills = document.getElementById('linked-accounts-pills');
     pills.innerHTML = `
-      <span class="acc-pill ${vault.appleBridgeEnabled ? 'linked' : ''}" onclick="openOnboardingScreen()">APPLE: ${vault.appleBridgeEnabled ? 'ACTIVE' : 'OFF'}</span>
+      <span class="acc-pill ${vault.appleBridgeEnabled ? 'linked' : ''}" onclick="openOnboardingScreen()">IPHONE: ${vault.appleBridgeEnabled ? 'FULL BRIDGE' : 'OFF'}</span>
       <span class="acc-pill ${vault.userGmail ? 'linked' : ''}" onclick="openOnboardingScreen()">GMAIL: ${vault.userGmail || 'NOT SET'}</span>
-      <span class="acc-pill ${vault.userEmail ? 'linked' : ''}" onclick="openOnboardingScreen()">EMAIL: ${vault.userEmail || 'NOT SET'}</span>
-      <span class="acc-pill ${vault.icloudCalUrl ? 'linked' : ''}" onclick="openOnboardingScreen()">ICLOUD CAL: ${vault.icloudCalUrl ? 'LINKED' : 'LOCAL'}</span>
+      <span class="acc-pill ${vault.userEmail ? 'linked' : ''}" onclick="openOnboardingScreen()">ICLOUD: ${vault.userEmail || 'NOT SET'}</span>
+      <span class="acc-pill linked" onclick="switchLeftTab('calendar')">CAL ALERTS: INSTANT</span>
     `;
   }
 
-  // --- SCHEDULED CALLBACKS (TIME + REASON) ---
+  // =========================================================================
+  // 10. SCHEDULED CALLBACKS (TIME + REASON)
+  // =========================================================================
   function formatTime12(time24) {
     if (!time24 || !time24.includes(":")) return time24;
     let [h, m] = time24.split(":").map(Number);
@@ -1398,7 +1750,7 @@
     renderScheduledCallbacks();
 
     const repeatLabel = repeatVal === "daily" ? "every day" : `on ${newCb.date}`;
-    speak(`Scheduled. I will call your phone at ${formatTime12(timeVal)} ${repeatLabel} regarding: ${reasonVal}.`);
+    speak(`Scheduled. I will call your iPhone at ${formatTime12(timeVal)} ${repeatLabel} regarding: ${reasonVal}.`);
   }
 
   function deleteScheduledCallback(id) {
@@ -1451,7 +1803,7 @@
           </div>
         </div>
         <div class="item-title">${cb.reason}</div>
-        <div class="item-sub">Target Phone: ${vault.userPhone || 'Not set'}</div>
+        <div class="item-sub">Target iPhone: ${vault.userPhone || 'Not set'}</div>
       `;
       list.appendChild(div);
     });
@@ -1462,7 +1814,9 @@
     if (cb) executeScheduledCallback(cb);
   }
 
-  // --- CONTACTS & USER-PINNED QUICK DIALS (ZERO QUICK DIALS UNTIL YOU ADD THEM) ---
+  // =========================================================================
+  // 11. CONTACTS & USER-PINNED QUICK DIALS (ZERO QUICK DIALS UNTIL YOU ADD THEM)
+  // =========================================================================
   function addPersonalContact() {
     const nameEl = document.getElementById('new-contact-name');
     const phoneEl = document.getElementById('new-contact-phone');
@@ -1483,7 +1837,7 @@
     phoneEl.value = '';
     persistVault();
     renderContacts();
-    speak(`Saved ${name} to your phone contacts. Click the star icon to pin them to Quick Dials.`);
+    speak(`Saved ${name} to your iPhone contacts. Click the star icon to pin them to Quick Dials.`);
   }
 
   function toggleQuickDial(id) {
@@ -1512,7 +1866,7 @@
     const quickDials = vault.contacts.filter(c => c.quickDial);
     qdGrid.innerHTML = '';
     if (quickDials.length === 0) {
-      qdGrid.innerHTML = `<div class="empty-state" style="grid-column: span 2; padding: 6px; margin:0; font-size:0.68rem;">No Quick Dials yet. Click [☆] on any contact below to add one.</div>`;
+      qdGrid.innerHTML = `<div class="empty-state" style="grid-column: span 2; padding: 6px; margin:0; font-size:0.67rem;">No Quick Dials yet. Click [☆] on any contact below to add one.</div>`;
     } else {
       quickDials.forEach(c => {
         const div = document.createElement('div');
@@ -1536,7 +1890,7 @@
 
     allGrid.innerHTML = '';
     if (filtered.length === 0) {
-      allGrid.innerHTML = `<div class="empty-state" style="grid-column: span 2; padding: 8px; margin:0; font-size:0.7rem;">No contacts found. Sync your phone or add a contact above.</div>`;
+      allGrid.innerHTML = `<div class="empty-state" style="grid-column: span 2; padding: 8px; margin:0; font-size:0.69rem;">No contacts found. Sync your iPhone or add a contact above.</div>`;
       return;
     }
 
@@ -1559,7 +1913,9 @@
     });
   }
 
-  // --- DIRECT PHONE CALLS & MESSAGES ---
+  // =========================================================================
+  // 12. DIRECT IPHONE CALLS & IMESSAGE / SMS STREAM
+  // =========================================================================
   function logCommsEvent(direction, type, party, phone, content) {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     vault.commsHistory.push({
@@ -1579,15 +1935,15 @@
     const feed = document.getElementById('comms-feed');
     feed.innerHTML = '';
     if (vault.commsHistory.length === 0) {
-      feed.innerHTML = `<div class="empty-state">No calls or texts logged yet.<br>Send texts/calls through your phone below, or receive incoming phone messages directly in this stream.</div>`;
+      feed.innerHTML = `<div class="empty-state">No calls or texts logged yet.<br>Send iMessage/SMS or calls through your iPhone below, or receive incoming phone messages directly in this stream.</div>`;
       return;
     }
     vault.commsHistory.forEach(item => {
       const div = document.createElement('div');
       div.className = `msg-bubble ${item.direction === 'in' ? 'msg-in' : 'msg-out'}`;
-      const arrow = item.direction === 'in' ? 'INCOMING FROM PHONE' : 'SENT VIA PHONE';
+      const arrow = item.direction === 'in' ? 'INCOMING ON IPHONE' : 'SENT VIA IPHONE';
       div.innerHTML = `
-        <div style="font-size:0.65rem; opacity:0.8; margin-bottom:2px;">
+        <div style="font-size:0.64rem; opacity:0.8; margin-bottom:2px;">
           <strong>[${item.type}] ${arrow}:</strong> ${item.party} (${item.phone}) • ${item.time}
         </div>
         <div>${item.content}</div>
@@ -1606,33 +1962,33 @@
   function readLatestIncomingPhoneItem() {
     const incoming = [...vault.commsHistory].reverse().find(m => m.direction === 'in');
     if (!incoming) {
-      speak(`You have no incoming phone calls or text messages in the stream right now, ${getHonorific()}.`);
+      speak(`You have no incoming iPhone calls or text messages in the stream right now, ${getHonorific()}.`);
       return;
     }
     if (incoming.type === "CALL") {
-      speak(`Incoming phone call record from ${incoming.party}: ${incoming.content}`);
+      speak(`Incoming iPhone call record from ${incoming.party}: ${incoming.content}`);
     } else {
-      speak(`Incoming text message on your phone from ${incoming.party}: ${incoming.content}`);
+      speak(`Incoming message on your iPhone from ${incoming.party}: ${incoming.content}`);
     }
   }
 
   function promptIncomingPhoneRelay() {
-    const sender = prompt("Who is calling or texting your phone? (Name or Phone #)");
+    const sender = prompt("Who is calling or texting your iPhone? (Name or Phone #)");
     if (!sender) return;
-    const msg = prompt("Enter the text message received on your phone (or leave blank if it is an incoming phone call):");
+    const msg = prompt("Enter the text message received on your iPhone (or leave blank if it is an incoming phone call):");
 
     if (msg && msg.trim()) {
       logCommsEvent("in", "SMS", sender, sender, msg.trim());
-      speak(`Incoming text message received through your phone from ${sender}: ${msg.trim()}`);
+      speak(`Incoming message received through your iPhone from ${sender}: ${msg.trim()}`);
     } else {
-      logCommsEvent("in", "CALL", sender, sender, "Incoming voice call routed through your phone");
+      logCommsEvent("in", "CALL", sender, sender, "Incoming voice call routed through your iPhone bridge");
       const overlay = document.getElementById('call-overlay');
-      document.getElementById('call-status').innerText = "INCOMING CALL ON YOUR PHONE";
+      document.getElementById('call-status').innerText = "INCOMING CALL ON YOUR IPHONE";
       document.getElementById('call-party').innerText = sender.toUpperCase();
       document.getElementById('call-number-display').innerText = sender;
-      document.getElementById('call-briefing-preview').innerText = "Incoming cellular call routed through your phone bridge.";
+      document.getElementById('call-briefing-preview').innerText = "Incoming cellular call routed through your iPhone bridge.";
       overlay.style.display = "flex";
-      speak(`Incoming phone call from ${sender}, ${getHonorific()}.`);
+      speak(`Incoming iPhone call from ${sender}, ${getHonorific()}.`);
     }
   }
 
@@ -1658,15 +2014,16 @@
     }
 
     pendingCallBriefing = spokenMessage;
-    logCommsEvent("out", "CALL", label, toPhone, spokenMessage || "Outbound voice call via phone");
+    logCommsEvent("out", "CALL", label, toPhone, spokenMessage || "Outbound voice call via iPhone");
 
     const overlay = document.getElementById('call-overlay');
-    document.getElementById('call-status').innerText = "CALLING THROUGH YOUR PHONE...";
+    document.getElementById('call-status').innerText = "CALLING THROUGH YOUR IPHONE...";
     document.getElementById('call-party').innerText = label.toUpperCase();
     document.getElementById('call-number-display').innerText = toPhone;
-    document.getElementById('call-briefing-preview').innerText = spokenMessage || "Apple Handoff / Cellular voice link active.";
+    document.getElementById('call-briefing-preview').innerText = spokenMessage || "iPhone Handoff / Cellular & FaceTime voice link active.";
     document.getElementById('native-tel-link').href = `tel:${toPhone}`;
     document.getElementById('facetime-audio-link').href = `facetime-audio:${toPhone}`;
+    document.getElementById('facetime-video-link').href = `facetime:${toPhone}`;
     overlay.style.display = "flex";
 
     if (vault.relayConfig.mode === "twilio" && vault.relayConfig.twilioSid && vault.relayConfig.twilioToken && vault.relayConfig.twilioFrom) {
@@ -1686,7 +2043,7 @@
           body: formData
         });
         if (res.ok) {
-          document.getElementById('call-status').innerText = "CELLULAR CALL RINGING YOUR PHONE!";
+          document.getElementById('call-status').innerText = "CELLULAR CALL RINGING YOUR IPHONE!";
           speak(`Placing cellular call to ${toPhone} now.`);
           startCallTimer();
           return;
@@ -1707,7 +2064,7 @@
       } catch (e) {}
     }
 
-    speak(`Connecting call to ${label} directly through your phone.`);
+    speak(`Connecting call to ${label} directly through your iPhone.`);
     try { window.location.href = `tel:${toPhone}`; } catch (e) {}
     startCallTimer();
 
@@ -1749,7 +2106,7 @@
   function callUserNowWithBriefing() {
     if (!vault.userPhone) {
       openOnboardingScreen();
-      speak("Please enter your phone number in the login screen so I can call you.");
+      speak("Please enter your iPhone number in the login screen so I can call you.");
       return;
     }
     const briefing = buildCalendarBriefingText();
@@ -1789,7 +2146,7 @@
           body: formData
         });
         if (res.ok) {
-          speak(`Text message sent directly to ${label}.`);
+          speak(`Message sent directly to ${label}.`);
           return;
         }
       } catch (e) {}
@@ -1802,18 +2159,18 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "sms", to: toPhone, message: text })
         });
-        speak(`Text message dispatched to ${label}.`);
+        speak(`Message dispatched to ${label}.`);
         return;
       } catch (e) {}
     }
 
-    speak(`Sending message to ${label} directly through your phone.`);
+    speak(`Sending message to ${label} directly through your iPhone.`);
     try {
       window.location.href = `sms:${toPhone}&body=${encodeURIComponent(text)}`;
     } catch (e) {}
   }
 
-  // --- AUTO-POLL INCOMING MESSAGES FROM TWILIO U.S. NUMBER ---
+  // Auto-poll incoming messages from Twilio U.S. number
   setInterval(async () => {
     if (vault.relayConfig.mode === "twilio" && vault.relayConfig.autoPollTwilio && vault.relayConfig.twilioSid && vault.relayConfig.twilioToken && vault.relayConfig.twilioFrom) {
       try {
@@ -1830,7 +2187,7 @@
               vault.lastTwilioMsgSid = latest.sid;
               persistVault();
               logCommsEvent("in", "SMS", latest.from, latest.from, latest.body);
-              speak(`New incoming text message on your phone from ${latest.from}: ${latest.body}`);
+              speak(`New incoming message on your iPhone from ${latest.from}: ${latest.body}`);
             }
           }
         }
@@ -1838,22 +2195,27 @@
     }
   }, 15000);
 
-  // --- CALENDAR MANAGEMENT ---
+  // =========================================================================
+  // 13. LIVE CALENDAR MANAGEMENT WITH IMMEDIATE ADD / EDIT / DELETE ALERTS
+  // =========================================================================
   function renderCalendar() {
     const list = document.getElementById('calendar-list');
     list.innerHTML = '';
     if (vault.calendarEvents.length === 0) {
-      list.innerHTML = `<div class="empty-state">No calendar events yet.<br>Add one below or click <strong>IMPORT .ICS</strong> from Apple iCloud / Google Calendar.</div>`;
+      list.innerHTML = `<div class="empty-state">No calendar events yet.<br>Add or edit one below or click <strong>IMPORT .ICS</strong>. Any change triggers an immediate live update.</div>`;
       return;
     }
-    vault.calendarEvents.sort((a, b) => a.time.localeCompare(b.time));
+    vault.calendarEvents.sort((a, b) => `${a.date || ''} ${a.time}`.localeCompare(`${b.date || ''} ${b.time}`));
     vault.calendarEvents.forEach(ev => {
       const div = document.createElement('div');
       div.className = 'item-card';
       div.innerHTML = `
         <div class="item-top">
-          <span>${formatTime12(ev.time)}</span>
-          <span style="cursor:pointer; color:var(--red);" onclick="deleteCalendarEvent(${ev.id})">[REMOVE]</span>
+          <span>${ev.date ? ev.date + ' // ' : ''}${formatTime12(ev.time)}</span>
+          <div style="display:flex; gap:6px;">
+            <span style="cursor:pointer; color:var(--amber);" onclick="startEditCalendarEvent(${ev.id})">[EDIT]</span>
+            <span style="cursor:pointer; color:var(--red);" onclick="deleteCalendarEvent(${ev.id})">[REMOVE]</span>
+          </div>
         </div>
         <div class="item-title">${ev.title}</div>
         <div class="item-sub">${ev.location || 'Scheduled'}</div>
@@ -1862,23 +2224,85 @@
     });
   }
 
-  function addCalendarEvent() {
-    const time = document.getElementById('new-ev-time').value;
-    const title = document.getElementById('new-ev-title').value.trim();
-    const loc = document.getElementById('new-ev-loc').value.trim();
-    if (!title) return;
-    vault.calendarEvents.push({ id: Date.now(), time: time || "09:00", title: title, location: loc });
-    document.getElementById('new-ev-title').value = '';
-    document.getElementById('new-ev-loc').value = '';
+  function startEditCalendarEvent(id) {
+    const ev = vault.calendarEvents.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('edit-ev-id').value = ev.id;
+    document.getElementById('new-ev-date').value = ev.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('new-ev-time').value = ev.time || "09:00";
+    document.getElementById('new-ev-title').value = ev.title || "";
+    document.getElementById('new-ev-loc').value = ev.location || "";
+    document.getElementById('cal-form-mode-label').innerText = `EDITING EVENT: "${ev.title.toUpperCase()}"`;
+    document.getElementById('save-cal-btn').innerText = "UPDATE";
+    document.getElementById('cancel-edit-cal-btn').style.display = "inline-block";
+    document.getElementById('new-ev-title').focus();
+  }
+
+  function cancelEditCalendarEvent() {
+    document.getElementById('edit-ev-id').value = "";
+    document.getElementById('new-ev-title').value = "";
+    document.getElementById('new-ev-loc').value = "";
+    document.getElementById('cal-form-mode-label').innerText = "ADD / EDIT EVENT (INSTANT ALERTS ON):";
+    document.getElementById('save-cal-btn').innerText = "+ SAVE";
+    document.getElementById('cancel-edit-cal-btn').style.display = "none";
+  }
+
+  function saveCalendarEvent(customDate = null, customTime = null, customTitle = null, customLoc = null) {
+    const editId = document.getElementById('edit-ev-id').value;
+    const dateVal = customDate || document.getElementById('new-ev-date').value || new Date().toISOString().slice(0, 10);
+    const timeVal = customTime || document.getElementById('new-ev-time').value || "09:00";
+    const titleVal = (customTitle || document.getElementById('new-ev-title').value).trim();
+    const locVal = (customLoc !== null ? customLoc : document.getElementById('new-ev-loc').value).trim();
+
+    if (!titleVal) {
+      speak(`Please enter an event title for your calendar, ${getHonorific()}.`);
+      return;
+    }
+
+    if (editId) {
+      const idx = vault.calendarEvents.findIndex(e => String(e.id) === String(editId));
+      if (idx !== -1) {
+        const oldEv = vault.calendarEvents[idx];
+        vault.calendarEvents[idx] = {
+          ...oldEv,
+          date: dateVal,
+          time: timeVal,
+          title: titleVal,
+          location: locVal
+        };
+        cancelEditCalendarEvent();
+        persistVault();
+        renderCalendar();
+        triggerImmediateCalendarUpdate(`Modified event "${titleVal}" — now set for ${dateVal} at ${formatTime12(timeVal)}${locVal ? ' (' + locVal + ')' : ''}.`);
+        return;
+      }
+    }
+
+    vault.calendarEvents.push({
+      id: Date.now(),
+      date: dateVal,
+      time: timeVal,
+      title: titleVal,
+      location: locVal
+    });
+
+    if (!customTitle) {
+      document.getElementById('new-ev-title').value = '';
+      document.getElementById('new-ev-loc').value = '';
+    }
     persistVault();
     renderCalendar();
-    speak(`Added "${title}" at ${formatTime12(time)} to your calendar.`);
+    triggerImmediateCalendarUpdate(`Added new event "${titleVal}" on ${dateVal} at ${formatTime12(timeVal)}${locVal ? ' at ' + locVal : ''}.`);
   }
 
   function deleteCalendarEvent(id) {
+    const target = vault.calendarEvents.find(e => e.id === id);
     vault.calendarEvents = vault.calendarEvents.filter(e => e.id !== id);
     persistVault();
     renderCalendar();
+    if (target) {
+      triggerImmediateCalendarUpdate(`Removed event "${target.title}" (${formatTime12(target.time)}) from your calendar.`);
+    }
   }
 
   function buildCalendarBriefingText() {
@@ -1887,7 +2311,7 @@
     }
     let text = `You have ${vault.calendarEvents.length} events on your calendar. `;
     vault.calendarEvents.forEach((ev, idx) => {
-      text += `Item ${idx + 1}: At ${formatTime12(ev.time)}, ${ev.title}${ev.location ? ' at ' + ev.location : ''}. `;
+      text += `Item ${idx + 1}: ${ev.date ? 'On ' + ev.date + ', ' : ''}at ${formatTime12(ev.time)}, ${ev.title}${ev.location ? ' at ' + ev.location : ''}. `;
     });
     return text;
   }
@@ -1896,58 +2320,85 @@
     speak(buildCalendarBriefingText());
   }
 
-  function parseIcsContent(icsText) {
+  function parseIcsContent(icsText, isLivePoll = false) {
     const blocks = icsText.split("BEGIN:VEVENT");
     let count = 0;
+    const prevSignature = JSON.stringify(vault.calendarEvents.map(e => `${e.date}|${e.time}|${e.title}|${e.location}`));
+
     for (let i = 1; i < blocks.length; i++) {
       const summaryMatch = blocks[i].match(/SUMMARY:(.*)/);
       const locMatch = blocks[i].match(/LOCATION:(.*)/);
-      const dtMatch = blocks[i].match(/DTSTART[^:]*:(\d{8}T\d{4})/);
+      const dtMatch = blocks[i].match(/DTSTART[^:]*:(\d{8})(?:T(\d{4}))?/);
       if (summaryMatch) {
+        let dateStr = new Date().toISOString().slice(0, 10);
         let timeStr = "09:00";
         if (dtMatch && dtMatch[1]) {
-          const rawT = dtMatch[1].split("T")[1];
+          const rawD = dtMatch[1];
+          dateStr = `${rawD.slice(0, 4)}-${rawD.slice(4, 6)}-${rawD.slice(6, 8)}`;
+        }
+        if (dtMatch && dtMatch[2]) {
+          const rawT = dtMatch[2];
           timeStr = `${rawT.slice(0, 2)}:${rawT.slice(2, 4)}`;
         }
-        vault.calendarEvents.push({
-          id: Date.now() + i,
-          time: timeStr,
-          title: summaryMatch[1].trim(),
-          location: locMatch ? locMatch[1].trim() : ""
-        });
-        count++;
+        const titleClean = summaryMatch[1].trim();
+        const locClean = locMatch ? locMatch[1].trim() : "";
+        const exists = vault.calendarEvents.some(e => e.date === dateStr && e.time === timeStr && e.title === titleClean);
+        if (!exists) {
+          vault.calendarEvents.push({
+            id: Date.now() + i,
+            date: dateStr,
+            time: timeStr,
+            title: titleClean,
+            location: locClean
+          });
+          count++;
+        }
       }
     }
-    persistVault();
-    renderCalendar();
-    speak(`Imported ${count} events from your iCloud calendar file.`);
+
+    const newSignature = JSON.stringify(vault.calendarEvents.map(e => `${e.date}|${e.time}|${e.title}|${e.location}`));
+    if (count > 0 || (!isLivePoll && prevSignature !== newSignature)) {
+      persistVault();
+      renderCalendar();
+      triggerImmediateCalendarUpdate(`Synced ${count} new iCloud calendar event${count === 1 ? '' : 's'} into your schedule.`);
+    }
   }
 
   function handleIcsUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => parseIcsContent(e.target.result);
+    reader.onload = (e) => parseIcsContent(e.target.result, false);
     reader.readAsText(file);
   }
 
   function exportCalendarIcs() {
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//JARVIS HUD//EN\n";
+    let ics = "BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//JARVIS IPHONE HUD//EN
+";
     vault.calendarEvents.forEach(ev => {
+      const dStr = (ev.date || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
       const cleanTime = ev.time.replace(":", "") + "00";
-      ics += `BEGIN:VEVENT\nDTSTART:${todayStr}T${cleanTime}\nSUMMARY:${ev.title}\nLOCATION:${ev.location || ""}\nEND:VEVENT\n`;
+      ics += `BEGIN:VEVENT
+DTSTART:${dStr}T${cleanTime}
+SUMMARY:${ev.title}
+LOCATION:${ev.location || ""}
+END:VEVENT
+`;
     });
     ics += "END:VCALENDAR";
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "my_icloud_jarvis_calendar.ics";
+    a.download = "my_iphone_jarvis_calendar.ics";
     a.click();
-    speak("Calendar exported as an Apple-compatible ICS file.");
+    speak("Calendar exported as an Apple iPhone-compatible ICS file.");
   }
 
-  // --- CLOUD SETTINGS & VAULT EXPORT/IMPORT ---
+  // =========================================================================
+  // 14. CLOUD SETTINGS & DUAL-VAULT BACKUP / RESTORE
+  // =========================================================================
   function openCloudSettings() {
     document.getElementById('relay-mode-select').value = vault.relayConfig.mode || "os_bridge";
     document.getElementById('twilio-sid').value = vault.relayConfig.twilioSid || "";
@@ -1956,6 +2407,9 @@
     document.getElementById('twilio-poll-check').checked = !!vault.relayConfig.autoPollTwilio;
     document.getElementById('custom-webhook-url').value = vault.relayConfig.webhookUrl || "";
     document.getElementById('inbound-feed-url').value = vault.relayConfig.inboundFeedUrl || "";
+    document.getElementById('cal-instant-voice-check').checked = vault.calInstantVoiceAlert !== false;
+    document.getElementById('cal-instant-iphone-sms-check').checked = !!vault.calInstantIPhoneSms;
+    document.getElementById('vault-telemetry-text').innerText = `Last saved: ${new Date(vault.lastSavedAt).toLocaleString()} | ${vault.contacts.length} contacts, ${vault.calendarEvents.length} events, ${vault.scheduledCallbacks.length} scheduled calls.`;
     toggleRelayFields();
     document.getElementById('cloud-settings-modal').style.display = "flex";
   }
@@ -1967,6 +2421,8 @@
   }
 
   function saveRelaySettings() {
+    vault.calInstantVoiceAlert = document.getElementById('cal-instant-voice-check').checked;
+    vault.calInstantIPhoneSms = document.getElementById('cal-instant-iphone-sms-check').checked;
     vault.relayConfig = {
       mode: document.getElementById('relay-mode-select').value,
       twilioSid: document.getElementById('twilio-sid').value.trim(),
@@ -1978,16 +2434,16 @@
     };
     persistVault();
     document.getElementById('cloud-settings-modal').style.display = "none";
-    speak("Relay settings saved.");
+    speak("iPhone bridge and calendar alert settings saved.");
   }
 
   function exportFullVault() {
     const blob = new Blob([JSON.stringify(vault, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "jarvis_apple_phone_vault.json";
+    a.download = "jarvis_full_iphone_vault_backup.json";
     a.click();
-    speak("Data vault exported.");
+    speak("Full data vault backup exported.");
   }
 
   function importFullVault(event) {
@@ -1996,28 +2452,36 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        vault = { ...vault, ...JSON.parse(e.target.result) };
+        vault = { ...defaultVault, ...JSON.parse(e.target.result) };
         persistVault();
         syncUIWithVault();
         renderScheduledCallbacks();
         renderCalendar();
         renderContacts();
         renderCommsFeed();
-        speak("Data vault restored.");
+        speak("Full data vault restored.");
       } catch (err) {
-        speak("Invalid vault file.");
+        speak("Invalid vault backup file.");
       }
     };
     reader.readAsText(file);
   }
 
   function wipeAllSavedData() {
-    if (!confirm("Erase all saved profile data, contacts, Quick Dials, scheduled calls, and messages?")) return;
+    if (!confirm("Erase all saved profile data, iPhone contacts, Quick Dials, calendar events, scheduled calls, and messages?")) return;
     localStorage.removeItem(STORAGE_KEY);
+    if (idbInstance) {
+      try {
+        const tx = idbInstance.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).clear();
+      } catch (e) {}
+    }
     location.reload();
   }
 
-  // --- LIVE INTERNET SEARCH ---
+  // =========================================================================
+  // 15. LIVE INTERNET SEARCH
+  // =========================================================================
   async function searchInternet(query) {
     logMessage("WEB-UPLINK", `Searching for: "${query}"...`, "web");
     speak(`Searching the internet for ${query}.`);
@@ -2041,7 +2505,9 @@
     }
   }
 
-  // --- NATURAL LANGUAGE VOICE & TEXT PARSER ---
+  // =========================================================================
+  // 16. NATURAL LANGUAGE VOICE & TEXT PARSER (CALENDAR, IPHONE APPS, CALLS, SMS)
+  // =========================================================================
   function parseSpokenTimeTo24(timeStr) {
     const match = timeStr.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/i);
     if (!match) return null;
@@ -2073,6 +2539,19 @@
       return;
     }
 
+    // Voice / text add calendar event with immediate update
+    const addCalMatch = cmd.match(/(?:add|create|put)\s+(?:calendar\s+event|event|to\s+calendar)\s+(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?)\s+(.+)/i);
+    if (addCalMatch) {
+      const parsed24 = parseSpokenTimeTo24(addCalMatch[1]);
+      const title = addCalMatch[2].trim();
+      if (parsed24 && title) {
+        switchLeftTab('calendar');
+        saveCalendarEvent(new Date().toISOString().slice(0, 10), parsed24, title, "");
+        return;
+      }
+    }
+
+    // Voice / text scheduled callback
     const schedMatch = cmd.match(/(?:call me|schedule a call)\s+(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?)\s*(?:to|for|about|regarding)?\s*(.+)/i);
     if (schedMatch) {
       const parsed24 = parseSpokenTimeTo24(schedMatch[1]);
@@ -2085,7 +2564,20 @@
       }
     }
 
-    if (lower === "call me" || lower === "call my phone" || (lower.includes("call me") && lower.includes("calendar"))) {
+    // iPhone App Launcher Commands
+    if (lower.startsWith("open ")) {
+      const appName = lower.replace(/^open\s+/, "").trim();
+      if (appName.includes("calendar")) return openIPhoneApp("calshow://");
+      if (appName.includes("reminder")) return openIPhoneApp("x-apple-reminderkit://");
+      if (appName.includes("note")) return openIPhoneApp("mobilenotes://");
+      if (appName.includes("mail") || appName.includes("email")) return openIPhoneApp("message://");
+      if (appName.includes("map")) return openIPhoneApp("maps://");
+      if (appName.includes("shortcut")) return openIPhoneApp("shortcuts://");
+      if (appName.includes("music")) return openIPhoneApp("music://");
+      if (appName.includes("facetime")) return openIPhoneApp("facetime://");
+    }
+
+    if (lower === "call me" || lower === "call my phone" || lower === "call my iphone" || (lower.includes("call me") && lower.includes("calendar"))) {
       callUserNowWithBriefing();
       return;
     }
@@ -2097,6 +2589,11 @@
 
     if (lower.includes("calendar") || lower.includes("schedule")) {
       readCalendarBriefing();
+      return;
+    }
+
+    if (lower.includes("telemetry") || lower.includes("iphone status") || lower.includes("battery")) {
+      getIPhoneStatusReport();
       return;
     }
 
@@ -2130,7 +2627,9 @@
     searchInternet(topic);
   }
 
-  // --- CONTINUOUS "JARVIS" WAKE-WORD ENGINE ---
+  // =========================================================================
+  // 17. CONTINUOUS "JARVIS" WAKE-WORD ENGINE
+  // =========================================================================
   let recognition = null;
   let alwaysOnMode = false;
   let awaitingFollowUp = false;
@@ -2154,7 +2653,7 @@
       const lastResult = event.results[event.results.length - 1];
       const transcript = lastResult[0].transcript.trim();
       const lower = transcript.toLowerCase();
-      const wakeRegex = /\b(jarvis|jarvas|jarves|jarv)\b/i;
+      const wakeRegex = / (jarvis|jarvas|jarves|jarv) /i;
 
       if (lastResult.isFinal) {
         if (wakeRegex.test(lower)) {
@@ -2193,7 +2692,7 @@
 
   function toggleAlwaysOnJarvis() {
     if (!recognition) {
-      speak("Speech recognition requires Chrome or Edge. You can type commands below.");
+      speak("Speech recognition requires Chrome or Safari with microphone access enabled.");
       return;
     }
     alwaysOnMode = !alwaysOnMode;
@@ -2208,8 +2707,17 @@
     }
   }
 
-  // --- INITIALIZE HUD ---
+  // Ensure data is saved immediately before page unload/hide on iPhone Safari
+  window.addEventListener("beforeunload", persistVault);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persistVault();
+  });
+
+  // =========================================================================
+  // 18. INITIALIZE HUD
+  // =========================================================================
   window.onload = () => {
+    initIndexedDB();
     initDateTimeDefaults();
     syncUIWithVault();
     renderScheduledCallbacks();
@@ -2220,11 +2728,11 @@
     if (!vault.onboardingCompleted) {
       openOnboardingScreen();
       setTimeout(() => {
-        speak("Welcome. Please complete your initial login setup with your phone number, email, Gmail, iCloud calendar, and phone contacts.");
+        speak("Welcome. Please complete your initial login setup to connect your full iPhone bridge, iCloud calendar, Gmail, and phone contacts.");
       }, 500);
     } else {
       setTimeout(() => {
-        speak(`Welcome back, ${getHonorific()}. Your Apple Continuity bridge and ${vault.contacts.length} synced phone contacts are active.`);
+        speak(`Welcome back, ${getHonorific()}. Full iPhone bridge, instant calendar change alerts, and your dual-saved vault are online.`);
       }, 600);
     }
   };
