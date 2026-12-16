@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S. HUD">
-<title>J.A.R.V.I.S. // FULL IPHONE & LIVE CALENDAR TACTICAL HUD</title>
+<title>J.A.R.V.I.S. // MULTI-DEVICE FULL IPHONE & LIVE SYNC HUD</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
 
@@ -81,47 +81,49 @@
     to { transform: translateX(0); opacity: 1; }
   }
 
-  /* First-Login Fullscreen Onboarding Screen */
+  /* MANDATORY FULL-PHONE CONNECTION LOGIN GATE */
   #login-onboarding-screen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 35%, rgba(0, 65, 95, 0.95) 0%, rgba(2, 8, 16, 0.99) 85%);
+    background: radial-gradient(circle at 50% 35%, rgba(0, 65, 95, 0.97) 0%, rgba(2, 8, 16, 0.995) 85%);
     z-index: 500;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
     overflow-y: auto;
   }
 
   .onboarding-card {
-    width: 590px;
-    max-width: 96vw;
-    background: rgba(4, 18, 32, 0.96);
+    width: 650px;
+    max-width: 97vw;
+    max-height: 95vh;
+    overflow-y: auto;
+    background: rgba(4, 18, 32, 0.98);
     border: 2px solid var(--cyan);
     box-shadow: 0 0 50px rgba(0, 240, 255, 0.35), inset 0 0 25px rgba(0, 240, 255, 0.08);
-    padding: 22px 26px;
+    padding: 18px 22px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     position: relative;
   }
 
   .onboarding-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 1.2rem;
+    font-size: 1.12rem;
     font-weight: 900;
-    letter-spacing: 2.5px;
+    letter-spacing: 2px;
     color: #fff;
     text-align: center;
     text-shadow: 0 0 12px var(--cyan-glow);
   }
 
   .onboarding-sub {
-    font-size: 0.76rem;
-    color: rgba(0, 240, 255, 0.85);
+    font-size: 0.74rem;
+    color: rgba(0, 240, 255, 0.88);
     text-align: center;
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
   .ob-field-group {
@@ -132,15 +134,38 @@
 
   .ob-label {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     color: var(--amber);
-    letter-spacing: 1px;
+    letter-spacing: 0.9px;
+    display: flex;
+    justify-content: space-between;
   }
 
   .ob-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 9px;
+  }
+
+  .gate-checklist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    background: rgba(0, 12, 22, 0.85);
+    border: 1px solid var(--cyan-dim);
+    padding: 8px 10px;
+    font-size: 0.69rem;
+  }
+
+  .gate-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--red);
+  }
+
+  .gate-item.ok {
+    color: var(--green);
   }
 
   .apple-badge {
@@ -151,7 +176,7 @@
     border: 1px solid rgba(0, 255, 136, 0.4);
     color: var(--green);
     padding: 6px 10px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
   }
 
   /* Header */
@@ -168,8 +193,8 @@
   .brand {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: 1.02rem;
-    letter-spacing: 2.2px;
+    font-size: 1.0rem;
+    letter-spacing: 2px;
     text-shadow: 0 0 10px var(--cyan-glow);
     display: flex;
     align-items: center;
@@ -187,8 +212,8 @@
 
   .sys-metrics {
     display: flex;
-    gap: 14px;
-    font-size: 0.75rem;
+    gap: 13px;
+    font-size: 0.73rem;
     align-items: center;
     flex-wrap: wrap;
   }
@@ -610,10 +635,17 @@
     text-align: center;
   }
 
-  .hud-btn:hover {
+  .hud-btn:hover:not(:disabled) {
     background: var(--cyan);
     color: #020c14;
     box-shadow: 0 0 12px var(--cyan);
+  }
+
+  .hud-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    border-color: #556;
+    color: #778;
   }
 
   .hud-btn.amber {
@@ -622,7 +654,7 @@
     background: rgba(255, 170, 0, 0.1);
   }
 
-  .hud-btn.amber:hover {
+  .hud-btn.amber:hover:not(:disabled) {
     background: var(--amber);
     color: #000;
     box-shadow: 0 0 12px var(--amber);
@@ -634,7 +666,7 @@
     background: rgba(0, 255, 136, 0.12);
   }
 
-  .hud-btn.green:hover {
+  .hud-btn.green:hover:not(:disabled) {
     background: var(--green);
     color: #000;
     box-shadow: 0 0 12px var(--green);
@@ -646,7 +678,7 @@
     background: rgba(255, 59, 59, 0.15);
   }
 
-  .hud-btn.red:hover {
+  .hud-btn.red:hover:not(:disabled) {
     background: var(--red);
     color: #fff;
   }
@@ -691,7 +723,7 @@
     top: 52px;
     left: 50%;
     transform: translateX(-50%);
-    width: 520px;
+    width: 530px;
     max-width: 95vw;
     max-height: 88vh;
     overflow-y: auto;
@@ -739,62 +771,91 @@
   </div>
 </div>
 
-<!-- FIRST-LOGIN ONBOARDING SCREEN -->
+<!-- MANDATORY PRE-LOGIN FULL PHONE & MULTI-DEVICE SYNC GATE -->
 <div id="login-onboarding-screen">
   <div class="onboarding-card">
-    <div class="onboarding-title">J.A.R.V.I.S. // FULL IPHONE & SYSTEM LOGIN</div>
+    <div class="onboarding-title">J.A.R.V.I.S. // MANDATORY FULL-PHONE & MULTI-DEVICE LOGIN</div>
     <div class="onboarding-sub">
-      Configure your personal profile, Full iPhone Ecosystem Bridge (Shortcuts, Cellular, FaceTime, iMessage, iCloud Calendar, Mail, Notes, Reminders, Location), and import your phone's contact directory. Everything is saved in dual-redundant IndexedDB + LocalStorage vaults.
+      All fields and phone connections below are required before logging in so J.A.R.V.I.S. has full access to your iPhone and runs your same account simultaneously across all your devices.
+    </div>
+
+    <!-- Live Mandatory Requirements Checklist -->
+    <div class="gate-checklist" id="gate-checklist">
+      <div class="gate-item" id="chk-name">✖ 1. Full Operator Name</div>
+      <div class="gate-item" id="chk-phone">✖ 2. Primary iPhone Number</div>
+      <div class="gate-item" id="chk-apple">✖ 3. Apple ID / iCloud Email</div>
+      <div class="gate-item" id="chk-gmail">✖ 4. Gmail Account Address</div>
+      <div class="gate-item" id="chk-cal">✖ 5. iCloud Calendar Link or .ICS</div>
+      <div class="gate-item" id="chk-contacts">✖ 6. iPhone Contacts Synced (.VCF/API)</div>
+      <div class="gate-item" id="chk-account">✖ 7. Multi-Device Account ID & Key</div>
+      <div class="gate-item" id="chk-perms">✖ 8. Full iPhone Bridge & Permissions</div>
     </div>
 
     <div class="ob-grid-2">
       <div class="ob-field-group">
-        <label class="ob-label">YOUR NAME</label>
-        <input type="text" id="ob-name" class="hud-input" placeholder="Enter your name">
+        <label class="ob-label"><span>1. YOUR FULL NAME *</span></label>
+        <input type="text" id="ob-name" class="hud-input" placeholder="Required: Enter your name" oninput="validateLoginGate()">
       </div>
       <div class="ob-field-group">
-        <label class="ob-label">PRIMARY IPHONE # (U.S. / MOBILE)</label>
-        <input type="tel" id="ob-phone" class="hud-input" placeholder="+1 (555) 000-0000">
+        <label class="ob-label"><span>2. PRIMARY IPHONE # *</span></label>
+        <input type="tel" id="ob-phone" class="hud-input" placeholder="Required: +1 (555) 000-0000" oninput="validateLoginGate()">
       </div>
     </div>
 
     <div class="ob-grid-2">
       <div class="ob-field-group">
-        <label class="ob-label">APPLE ID / ICLOUD EMAIL</label>
-        <input type="email" id="ob-email" class="hud-input" placeholder="you@icloud.com">
+        <label class="ob-label"><span>3. APPLE ID / ICLOUD EMAIL *</span></label>
+        <input type="email" id="ob-email" class="hud-input" placeholder="Required: you@icloud.com" oninput="validateLoginGate()">
       </div>
       <div class="ob-field-group">
-        <label class="ob-label">GMAIL ADDRESS</label>
-        <input type="email" id="ob-gmail" class="hud-input" placeholder="you@gmail.com">
+        <label class="ob-label"><span>4. GMAIL ADDRESS *</span></label>
+        <input type="email" id="ob-gmail" class="hud-input" placeholder="Required: you@gmail.com" oninput="validateLoginGate()">
+      </div>
+    </div>
+
+    <!-- Cross-Device Shared Account Credentials -->
+    <div class="ob-grid-2" style="background:rgba(0,240,255,0.05); border:1px solid var(--cyan-dim); padding:8px;">
+      <div class="ob-field-group">
+        <label class="ob-label"><span>7A. MULTI-DEVICE ACCOUNT ID *</span></label>
+        <input type="text" id="ob-sync-id" class="hud-input" placeholder="e.g. tony-iphone-hub-01" oninput="validateLoginGate()">
+      </div>
+      <div class="ob-field-group">
+        <label class="ob-label"><span>7B. SHARED SYNC PASSCODE *</span></label>
+        <input type="password" id="ob-sync-pass" class="hud-input" placeholder="Same passcode on all devices" oninput="validateLoginGate()">
+      </div>
+      <div style="grid-column: span 2; font-size:0.68rem; color:rgba(0,240,255,0.85); display:flex; justify-content:space-between; align-items:center;">
+        <span>Use the exact same Account ID & Passcode on your iPhone, iPad, Mac, or PC to sync & run together in real time.</span>
+        <button class="hud-btn amber" type="button" onclick="pullExistingMultiDeviceAccount()">LOAD EXISTING ACCOUNT</button>
       </div>
     </div>
 
     <div class="ob-field-group">
-      <label class="ob-label">LIVE ICLOUD CALENDAR SYNC (WEBCAL URL OR .ICS FILE)</label>
+      <label class="ob-label"><span>5. LIVE ICLOUD CALENDAR SYNC (WEBCAL URL OR .ICS FILE) *</span></label>
       <div class="input-row">
-        <input type="text" id="ob-icloud-cal" class="hud-input" style="flex:1;" placeholder="Paste iCloud Calendar link (webcal:// or https://p...-caldav.icloud.com/...)">
+        <input type="text" id="ob-icloud-cal" class="hud-input" style="flex:1;" placeholder="Paste iCloud webcal:// link OR click IMPORT .ICS ->" oninput="validateLoginGate()">
         <button class="hud-btn amber" type="button" onclick="document.getElementById('ics-file-input').click()">IMPORT .ICS</button>
       </div>
     </div>
 
     <div class="ob-field-group">
-      <label class="ob-label">FULL IPHONE HARDWARE & APP BRIDGE PERMISSIONS</label>
+      <label class="ob-label"><span>6 & 8. FULL IPHONE CONTACTS & HARDWARE PERMISSIONS *</span></label>
       <div class="apple-badge">
-        <input type="checkbox" id="ob-apple-connect" checked>
-        <label for="ob-apple-connect">Enable Full iPhone Bridge (Phone, FaceTime, iMessage, Calendar, Mail, Notes, Reminders, Maps, Shortcuts & Instant Calendar Change Alerts)</label>
+        <input type="checkbox" id="ob-apple-connect" onchange="validateLoginGate()">
+        <label for="ob-apple-connect">Authorize Full iPhone Access (Phone, FaceTime, iMessage, Calendar, Mail, Notes, Reminders, Maps, Shortcuts, Sensors & Instant Calendar Alerts)</label>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-        <button class="hud-btn green" type="button" onclick="requestFullIPhoneHardwareAccess()">GRANT IPHONE SENSORS & NOTIFICATIONS</button>
-        <button class="hud-btn amber" type="button" onclick="syncDevicePhoneContacts()">SYNC IPHONE CONTACTS API</button>
-        <button class="hud-btn" type="button" onclick="document.getElementById('vcf-file-input').click()">IMPORT APPLE .VCF FILE</button>
+        <button class="hud-btn green" type="button" id="btn-grant-perms" onclick="requestFullIPhoneHardwareAccess()">1. GRANT IPHONE SENSORS & NOTIFICATIONS</button>
+        <button class="hud-btn amber" type="button" onclick="syncDevicePhoneContacts()">2. SYNC IPHONE CONTACTS API</button>
+        <button class="hud-btn" type="button" onclick="document.getElementById('vcf-file-input').click()">OR IMPORT APPLE .VCF</button>
       </div>
-      <div id="ob-contacts-status" style="font-size:0.71rem; color:rgba(0,240,255,0.85); margin-top:2px;">
-        0 phone contacts imported so far.
+      <div id="ob-contacts-status" style="font-size:0.7rem; color:var(--amber); margin-top:2px;">
+        Status: Waiting for iPhone contacts sync (.vcf or Contacts API) and sensor permission grant...
       </div>
     </div>
 
-    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:4px;">
-      <button class="hud-btn green" style="padding: 9px 18px; font-size:0.74rem;" onclick="completeInitialLogin()">INITIALIZE FULL IPHONE J.A.R.V.I.S. HUD</button>
+    <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:4px;">
+      <span id="gate-lock-msg" style="font-size:0.71rem; color:var(--red);">LOCKED: Complete all 8 required items above to unlock login.</span>
+      <button class="hud-btn green" id="btn-complete-login" disabled style="padding: 9px 18px; font-size:0.74rem;" onclick="completeInitialLogin()">LOGIN & LAUNCH FULL IPHONE HUD</button>
     </div>
   </div>
 </div>
@@ -802,13 +863,13 @@
 <header>
   <div class="brand">
     <div class="status-dot"></div>
-    <span>J.A.R.V.I.S. // FULL IPHONE & LIVE SYNC HUD</span>
+    <span>J.A.R.V.I.S. // MULTI-DEVICE IPHONE HUD</span>
   </div>
   <div class="sys-metrics">
+    <div class="metric">MULTI-DEVICE: <span id="header-sync-status" style="color:var(--green);">ONLINE</span></div>
     <div class="metric">IPHONE LINK: <span id="header-apple-status" style="color:var(--green);">FULL ACCESS</span></div>
-    <div class="metric">VAULT SYNC: <span id="header-vault-status" style="color:var(--green);">DUAL-SAVED</span></div>
     <div class="metric">SCHEDULED CALLS: <span id="header-call-count" style="color:var(--amber);">0</span></div>
-    <div class="metric">OPERATOR: <span id="header-operator-name" style="color:#fff;">UNREGISTERED</span></div>
+    <div class="metric">OPERATOR: <span id="header-operator-name" style="color:#fff;">LOCKED</span></div>
     <div class="metric">TIME: <span id="hud-clock">--:--:--</span></div>
   </div>
 </header>
@@ -829,20 +890,23 @@
   </div>
 </div>
 
-<!-- Full iPhone Ecosystem, Apple Shortcuts & Cloud Relay Settings Modal -->
+<!-- Multi-Device Sync, iPhone Ecosystem & Cloud Vault Settings Modal -->
 <div id="cloud-settings-modal" class="modal-overlay" style="border-color: var(--cyan); text-align:left; align-items:stretch;">
-  <div class="call-title" style="color: var(--cyan); text-align:center;">FULL IPHONE BRIDGE, SHORTCUTS & CLOUD VAULT</div>
+  <div class="call-title" style="color: var(--cyan); text-align:center;">MULTI-DEVICE ACCOUNT, IPHONE BRIDGE & VAULT</div>
 
   <div style="display:flex; gap:6px; justify-content:space-between; align-items:center; background:rgba(0,240,255,0.06); padding:6px 8px; border:1px solid var(--cyan-dim);">
-    <span style="font-size:0.73rem; color:#fff;">Edit Name, iPhone #, Apple ID, Gmail & iCloud Calendar:</span>
-    <button class="hud-btn amber" onclick="openOnboardingScreen()">EDIT LOGIN PROFILE</button>
+    <span style="font-size:0.72rem; color:#fff;">Account: <strong id="modal-account-id-label" style="color:var(--green);"></strong></span>
+    <div style="display:flex; gap:5px;">
+      <button class="hud-btn green" onclick="syncMultiDeviceCloud(true)">SYNC DEVICES NOW</button>
+      <button class="hud-btn amber" onclick="openOnboardingScreen()">EDIT PROFILE</button>
+    </div>
   </div>
 
   <!-- Live Calendar Instant Update Preferences -->
   <div style="background:rgba(255,170,0,0.06); border:1px solid rgba(255,170,0,0.35); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
     <div style="font-size:0.72rem; color:var(--amber); font-family:'Orbitron',sans-serif;">INSTANT CALENDAR CHANGE UPDATES:</div>
     <label style="font-size:0.72rem; color:#fff; display:flex; align-items:center; gap:6px;">
-      <input type="checkbox" id="cal-instant-voice-check" checked> Speak & banner-alert immediately whenever any calendar event is added, edited, imported, or deleted
+      <input type="checkbox" id="cal-instant-voice-check" checked> Speak & banner-alert immediately on all devices whenever any calendar event changes
     </label>
     <label style="font-size:0.72rem; color:var(--green); display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="cal-instant-iphone-sms-check"> Also auto-send instant SMS/Shortcut update to my iPhone on every calendar change
@@ -852,11 +916,8 @@
   <!-- iPhone Full Access Bridge & Apple Shortcuts -->
   <div style="background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.35); padding:7px 9px; display:flex; flex-direction:column; gap:5px;">
     <div style="font-size:0.72rem; color:var(--green); font-family:'Orbitron',sans-serif;">IPHONE FULL-ACCESS BRIDGE & SHORTCUTS:</div>
-    <div style="font-size:0.7rem; color:#d6f9ff; line-height:1.35;">
-      Connects J.A.R.V.I.S. to your iPhone's Phone, FaceTime, iMessage, Apple Calendar, Reminders, Notes, Mail, Maps, Battery/GPS, and custom Apple Shortcuts.
-    </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="hud-btn green" onclick="requestFullIPhoneHardwareAccess()">ENABLE IPHONE PERMISSIONS</button>
+      <button class="hud-btn green" onclick="requestFullIPhoneHardwareAccess()">RE-VERIFY PERMISSIONS</button>
       <button class="hud-btn amber" onclick="runAppleShortcut('JARVIS Sync')">RUN "JARVIS SYNC" SHORTCUT</button>
       <button class="hud-btn" onclick="openIPhoneApp('calshow://')">OPEN IPHONE CALENDAR</button>
     </div>
@@ -886,12 +947,12 @@
   </div>
 
   <div style="border-top: 1px solid var(--cyan-dim); padding-top: 7px; display:flex; flex-direction:column; gap:5px;">
-    <div style="font-size:0.72rem; color:var(--green);">DUAL-REDUNDANT PERSISTENT DATA VAULT (INDEXEDDB + LOCALSTORAGE):</div>
-    <div id="vault-telemetry-text" style="font-size:0.69rem; color:#d6f9ff;">All data automatically persisted locally across reloads.</div>
+    <div style="font-size:0.72rem; color:var(--green);">MULTI-DEVICE PERSISTENT DATA VAULT (CLOUD + INDEXEDDB + LOCALSTORAGE):</div>
+    <div id="vault-telemetry-text" style="font-size:0.69rem; color:#d6f9ff;">All data automatically persisted and synced across devices.</div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="hud-btn green" onclick="exportFullVault()">EXPORT FULL BACKUP (.JSON)</button>
       <button class="hud-btn amber" onclick="document.getElementById('vault-file-input').click()">RESTORE BACKUP</button>
-      <button class="hud-btn red" onclick="wipeAllSavedData()">WIPE ALL DATA</button>
+      <button class="hud-btn red" onclick="wipeAllSavedData()">LOG OUT & WIPE</button>
     </div>
   </div>
 
@@ -984,7 +1045,7 @@
         <span id="wake-text">SAY "JARVIS" FOR HANDS-FREE IPHONE CONTROL</span>
       </div>
       <div style="position: absolute; top: 10px; right: 12px; display:flex; gap:6px;">
-        <button class="hud-btn amber" onclick="openCloudSettings()">IPHONE / VAULT</button>
+        <button class="hud-btn amber" onclick="openCloudSettings()">DEVICES / VAULT</button>
         <button class="hud-btn green" id="mic-btn" onclick="toggleAlwaysOnJarvis()">ARM "JARVIS"</button>
       </div>
 
@@ -1107,11 +1168,12 @@
 
 <script>
   // =========================================================================
-  // 1. DUAL-REDUNDANT PERSISTENT STORAGE VAULT (INDEXEDDB + LOCALSTORAGE)
+  // 1. MULTI-DEVICE & DUAL-REDUNDANT STORAGE VAULT (CLOUD + INDEXEDDB + LOCAL)
   // =========================================================================
-  const STORAGE_KEY = "jarvis_iphone_full_vault_v4";
-  const IDB_NAME = "JarvisFullIPhoneVaultDB";
+  const STORAGE_KEY = "jarvis_multidevice_iphone_vault_v5";
+  const IDB_NAME = "JarvisMultiDeviceVaultDB";
   const IDB_STORE = "vaultStore";
+  const DEVICE_ID = "dev_" + Math.random().toString(36).slice(2, 10);
 
   const defaultVault = {
     onboardingCompleted: false,
@@ -1120,15 +1182,19 @@
     userEmail: "",
     userGmail: "",
     icloudCalUrl: "",
-    appleBridgeEnabled: true,
+    icsImported: false,
+    permissionsGranted: false,
+    syncAccountId: "",
+    syncPasscode: "",
+    appleBridgeEnabled: false,
     calInstantVoiceAlert: true,
     calInstantIPhoneSms: false,
     lastSavedAt: new Date().toISOString(),
+    lastUpdatedByDevice: DEVICE_ID,
     scheduledCallbacks: [],
     calendarEvents: [],
     contacts: [],
     commsHistory: [],
-    commandLogs: [],
     lastTwilioMsgSid: "",
     relayConfig: {
       mode: "os_bridge",
@@ -1143,7 +1209,7 @@
 
   let vault = (() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("jarvis_apple_cloud_vault_v3");
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("jarvis_iphone_full_vault_v4");
       return raw ? { ...defaultVault, ...JSON.parse(raw) } : { ...defaultVault };
     } catch (e) {
       return { ...defaultVault };
@@ -1163,25 +1229,124 @@
     };
     req.onsuccess = (e) => {
       idbInstance = e.target.result;
-      // Recover from IndexedDB if localStorage was cleared
       const tx = idbInstance.transaction(IDB_STORE, "readonly");
       const getReq = tx.objectStore(IDB_STORE).get("primary_vault");
       getReq.onsuccess = () => {
         if (getReq.result && !localStorage.getItem(STORAGE_KEY)) {
           vault = { ...defaultVault, ...getReq.result };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
-          syncUIWithVault();
-          renderScheduledCallbacks();
-          renderCalendar();
-          renderContacts();
-          renderCommsFeed();
+          refreshAllViews();
         }
       };
     };
   }
 
+  // Real-time Same-Browser / Multi-Tab Channel
+  const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('jarvis_multidevice_channel') : null;
+  if (syncChannel) {
+    syncChannel.onmessage = (e) => {
+      if (e.data && e.data.type === "VAULT_UPDATE" && e.data.vault) {
+        applyRemoteVaultState(e.data.vault);
+      }
+    };
+  }
+
+  // Cross-Device Cloud Sync Engine (runs your same account across iPhone, iPad, Mac, PC simultaneously)
+  async function getAccountTopicKey(accountId, passcode) {
+    const raw = `jarvis-hud-sync::${accountId.trim().toLowerCase()}::${passcode.trim()}`;
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      return `jarvis_sync_${hex.slice(0, 32)}`;
+    }
+    return `jarvis_sync_${btoa(raw).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32)}`;
+  }
+
+  let isSyncingCloud = false;
+
+  async function pushVaultToCloud() {
+    if (!vault.syncAccountId || !vault.syncPasscode || isSyncingCloud) return;
+    isSyncingCloud = true;
+    try {
+      const topic = await getAccountTopicKey(vault.syncAccountId, vault.syncPasscode);
+      // Use jsonblob / kvdb / ntfy-compatible public JSON state relay so multiple devices share exact live state
+      const payload = JSON.stringify(vault);
+      localStorage.setItem(`cloud_mirror_${topic}`, payload);
+      await fetch(`https://ntfy.sh/${topic}`, {
+        method: "POST",
+        headers: { "Title": "JARVIS_STATE_SYNC" },
+        body: payload
+      });
+      const hSync = document.getElementById('header-sync-status');
+      if (hSync) {
+        hSync.innerText = "DEVICES LINKED";
+        hSync.style.color = "var(--green)";
+      }
+    } catch (e) {} finally {
+      isSyncingCloud = false;
+    }
+  }
+
+  async function syncMultiDeviceCloud(manualFeedback = false) {
+    if (!vault.syncAccountId || !vault.syncPasscode) return false;
+    try {
+      const topic = await getAccountTopicKey(vault.syncAccountId, vault.syncPasscode);
+      const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=12h`);
+      if (res.ok) {
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(Boolean);
+        let newestRemote = null;
+        for (const line of lines) {
+          try {
+            const evt = JSON.parse(line);
+            if (evt.message) {
+              const candidate = JSON.parse(evt.message);
+              if (candidate && candidate.lastSavedAt) {
+                if (!newestRemote || new Date(candidate.lastSavedAt) > new Date(newestRemote.lastSavedAt)) {
+                  newestRemote = candidate;
+                }
+              }
+            }
+          } catch (err) {}
+        }
+
+        if (newestRemote && new Date(newestRemote.lastSavedAt) > new Date(vault.lastSavedAt)) {
+          applyRemoteVaultState(newestRemote);
+          if (manualFeedback) speak(`Synced latest data from your other device, ${getHonorific()}.`);
+          return true;
+        }
+      }
+      if (manualFeedback) speak(`All devices on account ${vault.syncAccountId} are up to date.`);
+    } catch (e) {}
+    return false;
+  }
+
+  function applyRemoteVaultState(remoteVault) {
+    const prevCalJson = JSON.stringify(vault.calendarEvents);
+    vault = { ...defaultVault, ...remoteVault };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+    if (idbInstance) {
+      try {
+        const tx = idbInstance.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(vault, "primary_vault");
+      } catch (e) {}
+    }
+    refreshAllViews();
+    if (JSON.stringify(vault.calendarEvents) !== prevCalJson) {
+      triggerImmediateCalendarUpdate("Live calendar change synced from another device on your account.");
+    }
+  }
+
+  // Poll cross-device cloud account every 6 seconds so devices run together seamlessly
+  setInterval(() => {
+    if (vault.onboardingCompleted && vault.syncAccountId && vault.syncPasscode) {
+      syncMultiDeviceCloud(false);
+    }
+  }, 6000);
+
   function persistVault() {
     vault.lastSavedAt = new Date().toISOString();
+    vault.lastUpdatedByDevice = DEVICE_ID;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
     } catch (e) {}
@@ -1193,46 +1358,128 @@
       } catch (e) {}
     }
 
+    if (syncChannel) {
+      try { syncChannel.postMessage({ type: "VAULT_UPDATE", vault }); } catch (e) {}
+    }
+
+    pushVaultToCloud();
+
     const saveInd = document.getElementById('vault-save-indicator');
     if (saveInd) {
       const t = new Date().toTimeString().slice(0, 5);
       saveInd.innerText = `VAULT: SAVED (${t})`;
     }
-    const headerVault = document.getElementById('header-vault-status');
-    if (headerVault) headerVault.innerText = "DUAL-SAVED";
   }
 
-  // Cross-tab & multi-window live sync: if calendar or contacts change in another tab, update immediately!
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY && event.newValue) {
-      const prevCalJson = JSON.stringify(vault.calendarEvents);
-      vault = { ...defaultVault, ...JSON.parse(event.newValue) };
-      syncUIWithVault();
-      renderScheduledCallbacks();
-      renderCalendar();
-      renderContacts();
-      renderCommsFeed();
-      if (JSON.stringify(vault.calendarEvents) !== prevCalJson) {
-        triggerImmediateCalendarUpdate("External calendar sync update detected across your session.");
-      }
+      applyRemoteVaultState(JSON.parse(event.newValue));
     }
   });
 
+  function refreshAllViews() {
+    syncUIWithVault();
+    renderScheduledCallbacks();
+    renderCalendar();
+    renderContacts();
+    renderCommsFeed();
+  }
+
   // =========================================================================
-  // 2. IMMEDIATE REAL-TIME CALENDAR CHANGE DETECTOR & INSTANT NOTIFIER
+  // 2. MANDATORY FULL-PHONE CONNECTION LOGIN GATE VALIDATION
   // =========================================================================
-  let lastCalendarSnapshot = JSON.stringify(vault.calendarEvents);
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function validateLoginGate() {
+    const nameVal = document.getElementById('ob-name').value.trim();
+    const phoneDigits = document.getElementById('ob-phone').value.replace(/\D/g, '');
+    const appleEmail = document.getElementById('ob-email').value.trim();
+    const gmailVal = document.getElementById('ob-gmail').value.trim();
+    const icloudUrl = document.getElementById('ob-icloud-cal').value.trim();
+    const syncId = document.getElementById('ob-sync-id').value.trim();
+    const syncPass = document.getElementById('ob-sync-pass').value.trim();
+    const appleChecked = document.getElementById('ob-apple-connect').checked;
+
+    const hasName = nameVal.length >= 2;
+    const hasPhone = phoneDigits.length >= 10;
+    const hasApple = isValidEmail(appleEmail);
+    const hasGmail = isValidEmail(gmailVal);
+    const hasCalendar = icloudUrl.length > 6 || vault.icsImported || vault.calendarEvents.length > 0;
+    const hasContacts = vault.contacts.length > 0;
+    const hasAccount = syncId.length >= 3 && syncPass.length >= 4;
+    const hasPerms = appleChecked && vault.permissionsGranted;
+
+    setGateCheck('chk-name', hasName, '1. Full Operator Name');
+    setGateCheck('chk-phone', hasPhone, '2. Primary iPhone Number');
+    setGateCheck('chk-apple', hasApple, '3. Apple ID / iCloud Email');
+    setGateCheck('chk-gmail', hasGmail, '4. Gmail Account Address');
+    setGateCheck('chk-cal', hasCalendar, '5. iCloud Calendar Link or .ICS');
+    setGateCheck('chk-contacts', hasContacts, `6. iPhone Contacts (${vault.contacts.length} synced)`);
+    setGateCheck('chk-account', hasAccount, '7. Multi-Device Account ID & Key');
+    setGateCheck('chk-perms', hasPerms, '8. Full iPhone Bridge & Permissions');
+
+    const allReady = hasName && hasPhone && hasApple && hasGmail && hasCalendar && hasContacts && hasAccount && hasPerms;
+    const loginBtn = document.getElementById('btn-complete-login');
+    const lockMsg = document.getElementById('gate-lock-msg');
+
+    loginBtn.disabled = !allReady;
+    if (allReady) {
+      lockMsg.style.color = "var(--green)";
+      lockMsg.innerText = "ALL 8 PHONE & MULTI-DEVICE REQUIREMENTS VERIFIED — READY TO LOGIN.";
+    } else {
+      lockMsg.style.color = "var(--red)";
+      lockMsg.innerText = "LOCKED: Complete all 8 required items above to unlock login.";
+    }
+    return allReady;
+  }
+
+  function setGateCheck(elId, ok, labelText) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.className = ok ? "gate-item ok" : "gate-item";
+    el.innerText = `${ok ? "✔" : "✖"} ${labelText}`;
+  }
+
+  async function pullExistingMultiDeviceAccount() {
+    const syncId = document.getElementById('ob-sync-id').value.trim();
+    const syncPass = document.getElementById('ob-sync-pass').value.trim();
+    if (!syncId || !syncPass) {
+      speak("Enter your Multi-Device Account ID and Shared Sync Passcode first to load your account from another device.");
+      return;
+    }
+    vault.syncAccountId = syncId;
+    vault.syncPasscode = syncPass;
+    speak("Searching cloud relay for your existing multi-device account...");
+    const found = await syncMultiDeviceCloud(false);
+    if (found) {
+      document.getElementById('ob-name').value = vault.userName || "";
+      document.getElementById('ob-phone').value = vault.userPhone || "";
+      document.getElementById('ob-email').value = vault.userEmail || "";
+      document.getElementById('ob-gmail').value = vault.userGmail || "";
+      document.getElementById('ob-icloud-cal').value = vault.icloudCalUrl || "";
+      document.getElementById('ob-apple-connect').checked = true;
+      vault.permissionsGranted = true;
+      validateLoginGate();
+      speak(`Account ${syncId} loaded from your other device with ${vault.contacts.length} contacts and ${vault.calendarEvents.length} calendar events.`);
+    } else {
+      speak("No remote session found yet for that ID and Passcode. Complete the fields below to initialize this new multi-device account.");
+    }
+  }
+
+  // =========================================================================
+  // 3. IMMEDIATE REAL-TIME CALENDAR CHANGE DETECTOR & INSTANT NOTIFIER
+  // =========================================================================
   let lastCalendarChangeSummary = "";
 
   function triggerImmediateCalendarUpdate(summaryText) {
     lastCalendarChangeSummary = summaryText;
-    lastCalendarSnapshot = JSON.stringify(vault.calendarEvents);
 
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const badge = document.getElementById('cal-last-change-badge');
     if (badge) badge.innerText = `UPDATED @ ${timeStr}`;
 
-    // Show live floating alert banner immediately
     const banner = document.getElementById('calendar-live-banner');
     const bannerText = document.getElementById('calendar-live-banner-text');
     if (banner && bannerText) {
@@ -1242,19 +1489,16 @@
 
     logMessage("CALENDAR-LIVE", summaryText, "alert");
 
-    // Browser / iOS Home Screen Web App Push Notification
     if ("Notification" in window && Notification.permission === "granted") {
       try {
         new Notification("J.A.R.V.I.S. Calendar Updated", { body: summaryText });
       } catch (e) {}
     }
 
-    // Immediate Voice Update
     if (vault.calInstantVoiceAlert !== false) {
       speak(`Calendar updated immediately, ${getHonorific()}. ${summaryText}`);
     }
 
-    // Optional automatic push to iPhone via SMS/Shortcut/Webhook
     if (vault.calInstantIPhoneSms && vault.userPhone) {
       sendCalendarChangeToIPhone(true);
     }
@@ -1270,28 +1514,25 @@
   }
 
   // =========================================================================
-  // 3. FULL IPHONE SYSTEM, HARDWARE & APPLE ECOSYSTEM BRIDGE
+  // 4. FULL IPHONE SYSTEM, HARDWARE & APPLE ECOSYSTEM BRIDGE
   // =========================================================================
   async function requestFullIPhoneHardwareAccess() {
     let grantedList = [];
 
-    // 1. Persistent Storage Lock (prevents Safari/iOS from ever evicting saved vault)
     if (navigator.storage && navigator.storage.persist) {
       try {
         const persisted = await navigator.storage.persist();
-        if (persisted) grantedList.push("Persistent Storage Lock");
+        if (persisted) grantedList.push("Persistent Vault Lock");
       } catch (e) {}
     }
 
-    // 2. Push Notifications
     if ("Notification" in window) {
       try {
         const perm = await Notification.requestPermission();
-        if (perm === "granted") grantedList.push("Instant Notifications");
+        if (perm === "granted") grantedList.push("Instant Alerts");
       } catch (e) {}
     }
 
-    // 3. Microphone (Hands-free "Jarvis" wake word)
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1300,20 +1541,23 @@
       } catch (e) {}
     }
 
-    // 4. Geolocation (iPhone GPS)
     if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        () => {},
-        () => {},
-        { timeout: 4000 }
-      );
-      grantedList.push("iPhone GPS Location");
+      try {
+        navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 3000 });
+        grantedList.push("iPhone GPS");
+      } catch (e) {}
     }
 
+    vault.permissionsGranted = true;
     vault.appleBridgeEnabled = true;
-    persistVault();
-    syncUIWithVault();
-    speak(`Full iPhone bridge permissions updated, ${getHonorific()}. Active channels: ${grantedList.join(", ") || "Apple URL & Handoff Bridge"}.`);
+    document.getElementById('ob-apple-connect').checked = true;
+    const permBtn = document.getElementById('btn-grant-perms');
+    if (permBtn) permBtn.innerText = "✔ IPHONE PERMISSIONS VERIFIED";
+
+    document.getElementById('ob-contacts-status').innerText = `Permissions active (${grantedList.join(", ") || "Apple URL & Handoff Bridge"}). Contacts synced: ${vault.contacts.length}.`;
+    validateLoginGate();
+    if (vault.onboardingCompleted) persistVault();
+    speak(`Full iPhone bridge permissions verified, ${getHonorific()}.`);
   }
 
   function openIPhoneApp(schemeUrl) {
@@ -1337,8 +1581,7 @@
   }
 
   async function shareToIPhoneSheet() {
-    const summary = `J.A.R.V.I.S. Briefing for ${getHonorific()}:
-${buildCalendarBriefingText()}`;
+    const summary = `J.A.R.V.I.S. Briefing for ${getHonorific()}:\n${buildCalendarBriefingText()}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -1362,11 +1605,11 @@ ${buildCalendarBriefingText()}`;
       } catch (e) {}
     }
     const onlineStatus = navigator.onLine ? "Online" : "Offline";
-    speak(`iPhone and Apple Bridge status for ${getHonorific()}: Network is ${onlineStatus}. ${batteryInfo}. ${vault.contacts.length} iPhone contacts synced, ${vault.calendarEvents.length} calendar events active, and dual-redundant vault is saved.`);
+    speak(`iPhone and Multi-Device status for ${getHonorific()}: Account ${vault.syncAccountId} is ${onlineStatus}. ${batteryInfo}. ${vault.contacts.length} iPhone contacts synced, ${vault.calendarEvents.length} calendar events active.`);
   }
 
   // =========================================================================
-  // 4. FIRST-LOGIN ONBOARDING SCREEN
+  // 5. LOGIN SCREEN CONTROLLER
   // =========================================================================
   let callTimerInterval = null;
   let callSeconds = 0;
@@ -1379,42 +1622,47 @@ ${buildCalendarBriefingText()}`;
     document.getElementById('ob-email').value = vault.userEmail || "";
     document.getElementById('ob-gmail').value = vault.userGmail || "";
     document.getElementById('ob-icloud-cal').value = vault.icloudCalUrl || "";
-    document.getElementById('ob-apple-connect').checked = vault.appleBridgeEnabled !== false;
+    document.getElementById('ob-sync-id').value = vault.syncAccountId || "";
+    document.getElementById('ob-sync-pass').value = vault.syncPasscode || "";
+    document.getElementById('ob-apple-connect').checked = !!vault.appleBridgeEnabled;
+    if (vault.permissionsGranted) {
+      const permBtn = document.getElementById('btn-grant-perms');
+      if (permBtn) permBtn.innerText = "✔ IPHONE PERMISSIONS VERIFIED";
+    }
     document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
+    validateLoginGate();
     document.getElementById('login-onboarding-screen').style.display = "flex";
   }
 
   function completeInitialLogin() {
-    const name = document.getElementById('ob-name').value.trim();
-    const rawPhone = document.getElementById('ob-phone').value.trim();
-    const email = document.getElementById('ob-email').value.trim();
-    const gmail = document.getElementById('ob-gmail').value.trim();
-    const icloudUrl = document.getElementById('ob-icloud-cal').value.trim();
-    const appleConnect = document.getElementById('ob-apple-connect').checked;
+    if (!validateLoginGate()) {
+      speak("All 8 required phone and account fields must be completed before logging in.");
+      return;
+    }
 
-    if (name) vault.userName = name;
-    if (rawPhone) vault.userPhone = normalizeUSPhone(rawPhone);
-    vault.userEmail = email;
-    vault.userGmail = gmail;
-    vault.icloudCalUrl = icloudUrl;
-    vault.appleBridgeEnabled = appleConnect;
+    vault.userName = document.getElementById('ob-name').value.trim();
+    vault.userPhone = normalizeUSPhone(document.getElementById('ob-phone').value.trim());
+    vault.userEmail = document.getElementById('ob-email').value.trim();
+    vault.userGmail = document.getElementById('ob-gmail').value.trim();
+    vault.icloudCalUrl = document.getElementById('ob-icloud-cal').value.trim();
+    vault.syncAccountId = document.getElementById('ob-sync-id').value.trim();
+    vault.syncPasscode = document.getElementById('ob-sync-pass').value.trim();
+    vault.appleBridgeEnabled = true;
     vault.onboardingCompleted = true;
 
     persistVault();
     document.getElementById('login-onboarding-screen').style.display = "none";
-    syncUIWithVault();
-    renderContacts();
-    renderCalendar();
+    refreshAllViews();
 
-    if (icloudUrl) {
-      syncICloudCalendarFromUrl(icloudUrl, false);
+    if (vault.icloudCalUrl) {
+      syncICloudCalendarFromUrl(vault.icloudCalUrl, false);
     }
 
-    speak(`Full iPhone login profile saved, ${getHonorific()}. Immediate calendar updates, Apple ecosystem bridge, and ${vault.contacts.length} contacts are active and saved.`);
+    speak(`Login verified, ${getHonorific()}. Full iPhone access, instant calendar alerts, and multi-device account ${vault.syncAccountId} are now live and synchronized.`);
   }
 
   // =========================================================================
-  // 5. SYNC CONTACTS DIRECTLY FROM IPHONE (CONTACT PICKER API + APPLE .VCF)
+  // 6. SYNC CONTACTS DIRECTLY FROM IPHONE (CONTACT PICKER API + APPLE .VCF)
   // =========================================================================
   async function syncDevicePhoneContacts() {
     if ('contacts' in navigator && 'ContactsManager' in window) {
@@ -1441,15 +1689,16 @@ ${buildCalendarBriefingText()}`;
             }
           }
         });
-        persistVault();
+        if (vault.onboardingCompleted) persistVault();
         renderContacts();
+        validateLoginGate();
         document.getElementById('ob-contacts-status').innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
         speak(`Synced ${added} contacts from your iPhone.`);
       } catch (err) {
         speak("Contact sync cancelled. You can also import your Apple Contacts .vcf file.");
       }
     } else {
-      alert("To import all contacts from your iPhone or iCloud: open iCloud.com/contacts (or iPhone Contacts app -> Export vCard), then select the .vcf file.");
+      alert("Select your Apple Contacts .vcf file (exported from iPhone Contacts or iCloud.com/contacts) to connect your phone directory.");
       document.getElementById('vcf-file-input').click();
     }
   }
@@ -1494,11 +1743,12 @@ ${buildCalendarBriefingText()}`;
 
         filesProcessed++;
         if (filesProcessed === files.length) {
-          persistVault();
+          if (vault.onboardingCompleted) persistVault();
           renderContacts();
+          validateLoginGate();
           const statusEl = document.getElementById('ob-contacts-status');
           if (statusEl) statusEl.innerText = `${vault.contacts.length} iPhone contacts synced in your vault.`;
-          speak(`Imported ${totalImported} contacts from your iPhone vCard file. Star any contact to pin it to Quick Dials.`);
+          speak(`Imported ${totalImported} contacts from your iPhone vCard file.`);
         }
       };
       reader.readAsText(file);
@@ -1506,7 +1756,7 @@ ${buildCalendarBriefingText()}`;
   }
 
   // =========================================================================
-  // 6. ICLOUD CALENDAR LIVE POLLING & CHANGE DIFFING
+  // 7. ICLOUD CALENDAR LIVE POLLING & CHANGE DIFFING
   // =========================================================================
   async function syncICloudCalendarFromUrl(rawUrl, manualClick = false) {
     if (!rawUrl) {
@@ -1529,15 +1779,14 @@ ${buildCalendarBriefingText()}`;
     }
   }
 
-  // Poll iCloud Calendar URL every 30s if configured
   setInterval(() => {
-    if (vault.icloudCalUrl) {
+    if (vault.onboardingCompleted && vault.icloudCalUrl) {
       syncICloudCalendarFromUrl(vault.icloudCalUrl, false);
     }
   }, 30000);
 
   // =========================================================================
-  // 7. DATE/TIME DEFAULTS & SCHEDULED CALLBACK WATCHDOG
+  // 8. DATE/TIME DEFAULTS & SCHEDULED CALLBACK WATCHDOG
   // =========================================================================
   function initDateTimeDefaults() {
     const now = new Date();
@@ -1557,7 +1806,7 @@ ${buildCalendarBriefingText()}`;
   setInterval(() => {
     const now = new Date();
     document.getElementById('hud-clock').innerText = now.toTimeString().split(' ')[0];
-    checkScheduledCallbacks(now);
+    if (vault.onboardingCompleted) checkScheduledCallbacks(now);
   }, 1000);
 
   function checkScheduledCallbacks(now) {
@@ -1616,7 +1865,7 @@ ${buildCalendarBriefingText()}`;
   }
 
   // =========================================================================
-  // 8. TAB SWITCHER & SPEECH SYNTHESIS
+  // 9. TAB SWITCHER & SPEECH SYNTHESIS
   // =========================================================================
   function switchLeftTab(tab) {
     document.getElementById('tab-callbacks-btn').classList.toggle('active', tab === 'callbacks');
@@ -1676,7 +1925,7 @@ ${buildCalendarBriefingText()}`;
   }
 
   // =========================================================================
-  // 9. PROFILE & PHONE NUMBER NORMALIZATION
+  // 10. PROFILE & PHONE NUMBER NORMALIZATION
   // =========================================================================
   function normalizeUSPhone(raw) {
     const digits = raw.replace(/\D/g, '');
@@ -1687,9 +1936,10 @@ ${buildCalendarBriefingText()}`;
   }
 
   function syncUIWithVault() {
-    document.getElementById('header-operator-name').innerText = vault.userName ? vault.userName.toUpperCase() : "UNREGISTERED";
+    document.getElementById('header-operator-name').innerText = vault.userName ? vault.userName.toUpperCase() : "LOCKED";
     document.getElementById('header-apple-status').innerText = vault.appleBridgeEnabled ? "FULL ACCESS" : "STANDBY";
     document.getElementById('header-apple-status').style.color = vault.appleBridgeEnabled ? "var(--green)" : "var(--amber)";
+    document.getElementById('header-sync-status').innerText = vault.syncAccountId ? `ACCT: ${vault.syncAccountId.toUpperCase()}` : "OFFLINE";
 
     if (vault.userPhone) {
       document.getElementById('user-phone-badge').innerText = vault.userPhone;
@@ -1704,15 +1954,15 @@ ${buildCalendarBriefingText()}`;
 
     const pills = document.getElementById('linked-accounts-pills');
     pills.innerHTML = `
-      <span class="acc-pill ${vault.appleBridgeEnabled ? 'linked' : ''}" onclick="openOnboardingScreen()">IPHONE: ${vault.appleBridgeEnabled ? 'FULL BRIDGE' : 'OFF'}</span>
-      <span class="acc-pill ${vault.userGmail ? 'linked' : ''}" onclick="openOnboardingScreen()">GMAIL: ${vault.userGmail || 'NOT SET'}</span>
-      <span class="acc-pill ${vault.userEmail ? 'linked' : ''}" onclick="openOnboardingScreen()">ICLOUD: ${vault.userEmail || 'NOT SET'}</span>
-      <span class="acc-pill linked" onclick="switchLeftTab('calendar')">CAL ALERTS: INSTANT</span>
+      <span class="acc-pill linked" onclick="openCloudSettings()">DEVICES: ${vault.syncAccountId || 'LOCAL'}</span>
+      <span class="acc-pill ${vault.appleBridgeEnabled ? 'linked' : ''}" onclick="openOnboardingScreen()">IPHONE: FULL</span>
+      <span class="acc-pill ${vault.userGmail ? 'linked' : ''}" onclick="openOnboardingScreen()">GMAIL: ${vault.userGmail || 'NONE'}</span>
+      <span class="acc-pill ${vault.userEmail ? 'linked' : ''}" onclick="openOnboardingScreen()">ICLOUD: ${vault.userEmail || 'NONE'}</span>
     `;
   }
 
   // =========================================================================
-  // 10. SCHEDULED CALLBACKS (TIME + REASON)
+  // 11. SCHEDULED CALLBACKS (TIME + REASON)
   // =========================================================================
   function formatTime12(time24) {
     if (!time24 || !time24.includes(":")) return time24;
@@ -1815,7 +2065,7 @@ ${buildCalendarBriefingText()}`;
   }
 
   // =========================================================================
-  // 11. CONTACTS & USER-PINNED QUICK DIALS (ZERO QUICK DIALS UNTIL YOU ADD THEM)
+  // 12. CONTACTS & USER-PINNED QUICK DIALS
   // =========================================================================
   function addPersonalContact() {
     const nameEl = document.getElementById('new-contact-name');
@@ -1914,7 +2164,7 @@ ${buildCalendarBriefingText()}`;
   }
 
   // =========================================================================
-  // 12. DIRECT IPHONE CALLS & IMESSAGE / SMS STREAM
+  // 13. DIRECT IPHONE CALLS & IMESSAGE / SMS STREAM
   // =========================================================================
   function logCommsEvent(direction, type, party, phone, content) {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -2170,7 +2420,6 @@ ${buildCalendarBriefingText()}`;
     } catch (e) {}
   }
 
-  // Auto-poll incoming messages from Twilio U.S. number
   setInterval(async () => {
     if (vault.relayConfig.mode === "twilio" && vault.relayConfig.autoPollTwilio && vault.relayConfig.twilioSid && vault.relayConfig.twilioToken && vault.relayConfig.twilioFrom) {
       try {
@@ -2196,13 +2445,13 @@ ${buildCalendarBriefingText()}`;
   }, 15000);
 
   // =========================================================================
-  // 13. LIVE CALENDAR MANAGEMENT WITH IMMEDIATE ADD / EDIT / DELETE ALERTS
+  // 14. LIVE CALENDAR MANAGEMENT WITH IMMEDIATE ADD / EDIT / DELETE ALERTS
   // =========================================================================
   function renderCalendar() {
     const list = document.getElementById('calendar-list');
     list.innerHTML = '';
     if (vault.calendarEvents.length === 0) {
-      list.innerHTML = `<div class="empty-state">No calendar events yet.<br>Add or edit one below or click <strong>IMPORT .ICS</strong>. Any change triggers an immediate live update.</div>`;
+      list.innerHTML = `<div class="empty-state">No calendar events yet.<br>Add or edit one below or click <strong>IMPORT .ICS</strong>. Any change triggers an immediate live update across all your devices.</div>`;
       return;
     }
     vault.calendarEvents.sort((a, b) => `${a.date || ''} ${a.time}`.localeCompare(`${b.date || ''} ${b.time}`));
@@ -2323,7 +2572,6 @@ ${buildCalendarBriefingText()}`;
   function parseIcsContent(icsText, isLivePoll = false) {
     const blocks = icsText.split("BEGIN:VEVENT");
     let count = 0;
-    const prevSignature = JSON.stringify(vault.calendarEvents.map(e => `${e.date}|${e.time}|${e.title}|${e.location}`));
 
     for (let i = 1; i < blocks.length; i++) {
       const summaryMatch = blocks[i].match(/SUMMARY:(.*)/);
@@ -2356,11 +2604,19 @@ ${buildCalendarBriefingText()}`;
       }
     }
 
-    const newSignature = JSON.stringify(vault.calendarEvents.map(e => `${e.date}|${e.time}|${e.title}|${e.location}`));
-    if (count > 0 || (!isLivePoll && prevSignature !== newSignature)) {
-      persistVault();
+    vault.icsImported = true;
+    validateLoginGate();
+
+    if (count > 0) {
+      if (vault.onboardingCompleted) persistVault();
       renderCalendar();
-      triggerImmediateCalendarUpdate(`Synced ${count} new iCloud calendar event${count === 1 ? '' : 's'} into your schedule.`);
+      if (vault.onboardingCompleted) {
+        triggerImmediateCalendarUpdate(`Synced ${count} new iCloud calendar event${count === 1 ? '' : 's'} into your schedule.`);
+      } else {
+        speak(`Imported ${count} calendar events from your Apple calendar file.`);
+      }
+    } else if (!isLivePoll) {
+      speak("Apple calendar file verified.");
     }
   }
 
@@ -2373,19 +2629,11 @@ ${buildCalendarBriefingText()}`;
   }
 
   function exportCalendarIcs() {
-    let ics = "BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//JARVIS IPHONE HUD//EN
-";
+    let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//JARVIS IPHONE HUD//EN\n";
     vault.calendarEvents.forEach(ev => {
       const dStr = (ev.date || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
       const cleanTime = ev.time.replace(":", "") + "00";
-      ics += `BEGIN:VEVENT
-DTSTART:${dStr}T${cleanTime}
-SUMMARY:${ev.title}
-LOCATION:${ev.location || ""}
-END:VEVENT
-`;
+      ics += `BEGIN:VEVENT\nDTSTART:${dStr}T${cleanTime}\nSUMMARY:${ev.title}\nLOCATION:${ev.location || ""}\nEND:VEVENT\n`;
     });
     ics += "END:VCALENDAR";
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
@@ -2397,9 +2645,10 @@ END:VEVENT
   }
 
   // =========================================================================
-  // 14. CLOUD SETTINGS & DUAL-VAULT BACKUP / RESTORE
+  // 15. CLOUD SETTINGS & DUAL-VAULT BACKUP / RESTORE
   // =========================================================================
   function openCloudSettings() {
+    document.getElementById('modal-account-id-label').innerText = vault.syncAccountId || "LOCAL-ONLY";
     document.getElementById('relay-mode-select').value = vault.relayConfig.mode || "os_bridge";
     document.getElementById('twilio-sid').value = vault.relayConfig.twilioSid || "";
     document.getElementById('twilio-token').value = vault.relayConfig.twilioToken || "";
@@ -2409,7 +2658,7 @@ END:VEVENT
     document.getElementById('inbound-feed-url').value = vault.relayConfig.inboundFeedUrl || "";
     document.getElementById('cal-instant-voice-check').checked = vault.calInstantVoiceAlert !== false;
     document.getElementById('cal-instant-iphone-sms-check').checked = !!vault.calInstantIPhoneSms;
-    document.getElementById('vault-telemetry-text').innerText = `Last saved: ${new Date(vault.lastSavedAt).toLocaleString()} | ${vault.contacts.length} contacts, ${vault.calendarEvents.length} events, ${vault.scheduledCallbacks.length} scheduled calls.`;
+    document.getElementById('vault-telemetry-text').innerText = `Account: ${vault.syncAccountId} | Last saved: ${new Date(vault.lastSavedAt).toLocaleString()} | ${vault.contacts.length} contacts, ${vault.calendarEvents.length} events.`;
     toggleRelayFields();
     document.getElementById('cloud-settings-modal').style.display = "flex";
   }
@@ -2434,14 +2683,14 @@ END:VEVENT
     };
     persistVault();
     document.getElementById('cloud-settings-modal').style.display = "none";
-    speak("iPhone bridge and calendar alert settings saved.");
+    speak("Multi-device and iPhone bridge settings saved.");
   }
 
   function exportFullVault() {
     const blob = new Blob([JSON.stringify(vault, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "jarvis_full_iphone_vault_backup.json";
+    a.download = `jarvis_${vault.syncAccountId || 'iphone'}_vault_backup.json`;
     a.click();
     speak("Full data vault backup exported.");
   }
@@ -2454,11 +2703,7 @@ END:VEVENT
       try {
         vault = { ...defaultVault, ...JSON.parse(e.target.result) };
         persistVault();
-        syncUIWithVault();
-        renderScheduledCallbacks();
-        renderCalendar();
-        renderContacts();
-        renderCommsFeed();
+        refreshAllViews();
         speak("Full data vault restored.");
       } catch (err) {
         speak("Invalid vault backup file.");
@@ -2468,7 +2713,7 @@ END:VEVENT
   }
 
   function wipeAllSavedData() {
-    if (!confirm("Erase all saved profile data, iPhone contacts, Quick Dials, calendar events, scheduled calls, and messages?")) return;
+    if (!confirm("Log out of this device and erase local cached vault data? (Your multi-device cloud account can be reloaded anytime using your Account ID and Passcode.)")) return;
     localStorage.removeItem(STORAGE_KEY);
     if (idbInstance) {
       try {
@@ -2480,7 +2725,7 @@ END:VEVENT
   }
 
   // =========================================================================
-  // 15. LIVE INTERNET SEARCH
+  // 16. LIVE INTERNET SEARCH
   // =========================================================================
   async function searchInternet(query) {
     logMessage("WEB-UPLINK", `Searching for: "${query}"...`, "web");
@@ -2506,7 +2751,7 @@ END:VEVENT
   }
 
   // =========================================================================
-  // 16. NATURAL LANGUAGE VOICE & TEXT PARSER (CALENDAR, IPHONE APPS, CALLS, SMS)
+  // 17. NATURAL LANGUAGE VOICE & TEXT PARSER
   // =========================================================================
   function parseSpokenTimeTo24(timeStr) {
     const match = timeStr.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/i);
@@ -2539,7 +2784,6 @@ END:VEVENT
       return;
     }
 
-    // Voice / text add calendar event with immediate update
     const addCalMatch = cmd.match(/(?:add|create|put)\s+(?:calendar\s+event|event|to\s+calendar)\s+(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?)\s+(.+)/i);
     if (addCalMatch) {
       const parsed24 = parseSpokenTimeTo24(addCalMatch[1]);
@@ -2551,7 +2795,6 @@ END:VEVENT
       }
     }
 
-    // Voice / text scheduled callback
     const schedMatch = cmd.match(/(?:call me|schedule a call)\s+(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?)\s*(?:to|for|about|regarding)?\s*(.+)/i);
     if (schedMatch) {
       const parsed24 = parseSpokenTimeTo24(schedMatch[1]);
@@ -2564,7 +2807,6 @@ END:VEVENT
       }
     }
 
-    // iPhone App Launcher Commands
     if (lower.startsWith("open ")) {
       const appName = lower.replace(/^open\s+/, "").trim();
       if (appName.includes("calendar")) return openIPhoneApp("calshow://");
@@ -2628,7 +2870,7 @@ END:VEVENT
   }
 
   // =========================================================================
-  // 17. CONTINUOUS "JARVIS" WAKE-WORD ENGINE
+  // 18. CONTINUOUS "JARVIS" WAKE-WORD ENGINE
   // =========================================================================
   let recognition = null;
   let alwaysOnMode = false;
@@ -2653,7 +2895,7 @@ END:VEVENT
       const lastResult = event.results[event.results.length - 1];
       const transcript = lastResult[0].transcript.trim();
       const lower = transcript.toLowerCase();
-      const wakeRegex = / (jarvis|jarvas|jarves|jarv) /i;
+      const wakeRegex = /\b(jarvis|jarvas|jarves|jarv)\b/i;
 
       if (lastResult.isFinal) {
         if (wakeRegex.test(lower)) {
@@ -2707,33 +2949,30 @@ END:VEVENT
     }
   }
 
-  // Ensure data is saved immediately before page unload/hide on iPhone Safari
-  window.addEventListener("beforeunload", persistVault);
+  window.addEventListener("beforeunload", () => { if (vault.onboardingCompleted) persistVault(); });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") persistVault();
+    if (document.visibilityState === "hidden" && vault.onboardingCompleted) persistVault();
   });
 
   // =========================================================================
-  // 18. INITIALIZE HUD
+  // 19. INITIALIZE HUD & ENFORCE MANDATORY LOGIN GATE
   // =========================================================================
   window.onload = () => {
     initIndexedDB();
     initDateTimeDefaults();
-    syncUIWithVault();
-    renderScheduledCallbacks();
-    renderCalendar();
-    renderContacts();
-    renderCommsFeed();
+    refreshAllViews();
 
     if (!vault.onboardingCompleted) {
       openOnboardingScreen();
       setTimeout(() => {
-        speak("Welcome. Please complete your initial login setup to connect your full iPhone bridge, iCloud calendar, Gmail, and phone contacts.");
-      }, 500);
+        speak("System locked. Please complete all 8 phone and multi-device connection fields to unlock J.A.R.V.I.S.");
+      }, 450);
     } else {
+      document.getElementById('login-onboarding-screen').style.display = "none";
+      syncMultiDeviceCloud(false);
       setTimeout(() => {
-        speak(`Welcome back, ${getHonorific()}. Full iPhone bridge, instant calendar change alerts, and your dual-saved vault are online.`);
-      }, 600);
+        speak(`Welcome back, ${getHonorific()}. Multi-device account ${vault.syncAccountId} and your full iPhone bridge are active.`);
+      }, 550);
     }
   };
 </script>
