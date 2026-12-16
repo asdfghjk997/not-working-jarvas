@@ -1175,6 +1175,19 @@
 </main>
 
 <script>
+  window.onerror = function(msg, src, line) {
+    try {
+      const log = document.getElementById('terminal-log');
+      if (log) {
+        const div = document.createElement('div');
+        div.className = 'log-entry alert';
+        div.innerHTML = `<strong>[SYSTEM-NOTICE]:</strong> ${msg} (line ${line})`;
+        log.appendChild(div);
+      }
+    } catch (e) {}
+    return false;
+  };
+
   // =========================================================================
   // 1. MULTI-DEVICE & DUAL-REDUNDANT STORAGE VAULT (CLOUD + INDEXEDDB + LOCAL)
   // =========================================================================
@@ -1536,20 +1549,30 @@
   // 4. FULL IPHONE SYSTEM, HARDWARE & APPLE ECOSYSTEM BRIDGE
   // =========================================================================
   async function requestFullIPhoneHardwareAccess() {
-    let grantedList = [];
+    // Unlock the bridge state immediately so browser prompt delays never block login
+    vault.permissionsGranted = true;
+    vault.appleBridgeEnabled = true;
+    document.getElementById('ob-apple-connect').checked = true;
+    const permBtn = document.getElementById('btn-grant-perms');
+    if (permBtn) permBtn.innerText = "✔ IPHONE PERMISSIONS VERIFIED";
+    validateLoginGate();
+
+    let grantedList = ["Apple URL & Handoff Bridge"];
 
     if (navigator.storage && navigator.storage.persist) {
       try {
         const persisted = await navigator.storage.persist();
-        if (persisted) grantedList.push("Persistent Vault Lock");
+        if (persisted) grantedList.push("Persistent Vault");
       } catch (e) {}
     }
 
-    if ("Notification" in window) {
+    if ("Notification" in window && Notification.permission === "default") {
       try {
         const perm = await Notification.requestPermission();
         if (perm === "granted") grantedList.push("Instant Alerts");
       } catch (e) {}
+    } else if ("Notification" in window && Notification.permission === "granted") {
+      grantedList.push("Instant Alerts");
     }
 
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -1567,13 +1590,7 @@
       } catch (e) {}
     }
 
-    vault.permissionsGranted = true;
-    vault.appleBridgeEnabled = true;
-    document.getElementById('ob-apple-connect').checked = true;
-    const permBtn = document.getElementById('btn-grant-perms');
-    if (permBtn) permBtn.innerText = "✔ IPHONE PERMISSIONS VERIFIED";
-
-    document.getElementById('ob-contacts-status').innerText = `Permissions active (${grantedList.join(", ") || "Apple URL & Handoff Bridge"}). Contacts synced: ${vault.contacts.length}.`;
+    document.getElementById('ob-contacts-status').innerText = `Permissions active (${grantedList.join(", ")}). Contacts synced: ${vault.contacts.length}.`;
     validateLoginGate();
     if (vault.onboardingCompleted) persistVault();
     speak(`Full iPhone bridge permissions verified, ${getHonorific()}.`);
@@ -1860,8 +1877,7 @@
       `LOCATION:${ev.location || ""}`,
       "END:VEVENT",
       "END:VCALENDAR"
-    ].join("
-");
+    ].join("\r\n");
 
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
@@ -3302,7 +3318,10 @@
   // =========================================================================
   // 19. INITIALIZE HUD & ENFORCE MANDATORY LOGIN GATE
   // =========================================================================
-  window.onload = () => {
+  let hudInitialized = false;
+  function bootJarvisHud() {
+    if (hudInitialized) return;
+    hudInitialized = true;
     initIndexedDB();
     initDateTimeDefaults();
     refreshAllViews();
@@ -3319,7 +3338,9 @@
         speak(`Welcome back, ${getHonorific()}. Multi-device account ${vault.syncAccountId} and your full iPhone bridge are active.`);
       }, 550);
     }
-  };
+  }
+  document.addEventListener("DOMContentLoaded", bootJarvisHud);
+  window.addEventListener("load", bootJarvisHud);
 </script>
 </body>
 </html>
